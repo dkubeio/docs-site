@@ -29,6 +29,8 @@ single node.
 - **Per additional user workspace**, add **1 CPU core, 8 GB RAM, and 20 GB storage**.
 - **GPUs are optional and model-dependent.** The core platform runs on CPU only. GPUs are required
   only when you want to deploy and serve your own models on-premises.
+- **GPU nodes need the NVIDIA GPU drivers installed beforehand.** DKubeX doesn't depend on a particular
+  CUDA version (see [GPU nodes](#gpu-nodes)).
 - **Shared storage with `ReadWriteMany` (RWX) access** is required in every configuration, for shared and
   per-user storage: an **external NFS server** or a **StorageClass that supports RWX** (see
   [Production recommendations](#production-recommendations)), with **1 TB** of storage recommended.
@@ -200,6 +202,9 @@ Self-hosted PostgreSQL ships them by default. Managed services may require you t
 see [Cloud-specific notes](#cloud-specific-notes).
 
 ## GPU nodes
+
+Install the NVIDIA GPU drivers on each GPU node before you install DKubeX. DKubeX doesn't depend on a
+particular CUDA version.
 
 DKubeX uses [HAMi](https://project-hami.io/) to share GPUs between workloads. HAMi runs its own NVIDIA
 device plugin, which is the only component that may register `nvidia.com/gpu` on a node.
@@ -522,3 +527,9 @@ kubectl get node <node> -o jsonpath='{.status.capacity.nvidia\.com/gpumem}'
 ## Uninstall DKubeX
 
 To remove DKubeX from the cluster, see [Uninstall DKubeX](uninstall.md).
+
+## Next steps
+
+- [Quickstart › Step 1: Log in](../getting-started/quickstart.md#step-1-log-in): open DKubeX in a browser
+  and sign in with the admin account you set above.
+- [Platform Guide](../platform-guide/index.md): configure DKubeX, add users and install applications.

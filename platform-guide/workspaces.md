@@ -28,6 +28,20 @@ Use this to check a user's workspace status and resource usage across the cluste
 The admin console's Workspaces page.
 ```
 
+## Resource limits per user
+
+Administrators can set how much CPU, memory and GPU each user's workspace can use.
+
+1. Open the admin console → **Workspaces**.
+2. Open the **⋮** menu on the user's row → **Edit**.
+3. In **Edit Workspace**, set **CPU Limit**, **Memory Limit (Gi)**, **Number of GPUs** and **GPU Memory
+   (MiB)** (per GPU; 0 means the full GPU memory). CPU and memory are limits: the workspace pod requests
+   half of each.
+4. Click **Save**.
+
+The global defaults for new workspaces are set under **Config** → **Workspace** (see
+[Configuration › Workspace defaults](configuration.md#workspace-defaults)).
+
 ## Next steps
 
 - [User Management](user-management.md): manage user accounts
