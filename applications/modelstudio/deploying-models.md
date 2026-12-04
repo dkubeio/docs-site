@@ -77,7 +77,7 @@ You can deploy more than one model on a single GPU. To do this, set **GPU Memory
 | `0` | The model takes the whole GPU, so only this one model can be deployed on it. |
 | A value, such as `15` | The model takes 15 GiB of the GPU's total memory. The rest of the GPU's memory is left for other models on the same GPU. |
 
-The form says: *Leave 0 for standard GPU allocation. Set a value to enable HAMi memory-based GPU sharing.* It also suggests a value for the chosen context length and lists the maximum memory of each GPU type.
+The form also suggests a value for the chosen context length and lists the maximum memory of each GPU type.
 
 ---
 
