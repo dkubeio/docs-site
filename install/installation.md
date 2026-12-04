@@ -10,6 +10,8 @@ myst:
 This guide installs DKubeX using the Helm chart. Every chart value is listed in the
 [Helm Values Reference](../reference/helm-values.md).
 
+For a cluster with no internet access, see [Air-gapped installation](air-gapped-installation.md).
+
 ## Prerequisites
 
 ### Hardware requirements

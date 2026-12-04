@@ -11,6 +11,7 @@ This section is for the administrator who installs DKubeX on a Kubernetes cluste
 date.
 
 - **[Installation](installation.md)**: install DKubeX on your cluster with Helm, and the hardware it needs.
+- **[Air-gapped installation](air-gapped-installation.md)**: install DKubeX on a cluster with no internet access, from your own container registry.
 - **[Platform Upgrade](platform-upgrade.md)**: upgrade the DKubeX installer, and recover a stuck upgrade.
 - **[Uninstall DKubeX](uninstall.md)**: remove DKubeX from the cluster: the command, what the uninstall job removes, and what it keeps.
 
@@ -25,6 +26,7 @@ date.
 :hidden:
 
 installation
+air-gapped-installation
 platform-upgrade
 uninstall
 ```
