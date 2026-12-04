@@ -19,6 +19,7 @@ RAGFlow on DKubeX is a retrieval-augmented generation (RAG) engine built on deep
 - [Chat](./chat.md) — Create chat assistants and configure their behavior.
 - [Agents](./agents.md) — Build an agent on top of your knowledge bases.
 - [Team & sharing](./team-and-sharing.md) — Share your work with teammates.
+- [Workflows](./tutorials.md) — End-to-end walkthroughs: a policy Q&A assistant and a research-paper comparison.
 
 ```{toctree}
 :hidden:
@@ -29,4 +30,5 @@ knowledge-bases
 chat
 agents
 team-and-sharing
+tutorials
 ```
