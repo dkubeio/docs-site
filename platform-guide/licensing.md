@@ -9,15 +9,15 @@ grants a number of **seats** per application (one seat per user, per application
 
 ## Get your Cluster ID
 
-A license is bound to your cluster, so DKube needs your Cluster ID to issue one.
+A license is bound to your cluster, so the DKube team needs your Cluster ID to issue one.
 
 1. Open the admin console → **Licenses**.
 2. In the **Cluster ID** card, click the copy icon.
-3. Share the Cluster ID with DKube when requesting a license.
+3. Share the Cluster ID with the DKube team when requesting a license.
 
 ## Add (upload) a license
 
-1. When you receive the license file (JSON) from DKube, open **Licenses**.
+1. When you receive the license file (JSON) from the DKube team, open **Licenses**.
 2. Click **Upload License**.
 3. Select the license file.
 

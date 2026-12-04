@@ -18,6 +18,9 @@ to the task it belongs to, so you also get the surrounding steps.
 | GPUs aren't detected, or show no memory, on an NVIDIA DGX | [Installing DKubeX › Installing on NVIDIA DGX](../install/installation.md#installing-on-nvidia-dgx) |
 | The admin login still uses the old email and password after an upgrade | [Installing DKubeX › Admin account](../install/installation.md#admin-account) |
 | An upgrade was interrupted and the platform is stuck | [Platform Upgrade › Recover a stuck upgrade](../install/platform-upgrade.md#recover-a-stuck-upgrade) |
+| A platform upgrade shows **Platform upgrade failed** | [Platform Upgrade › When an upgrade fails](../install/platform-upgrade.md#when-an-upgrade-fails) |
+| A configuration **Apply** shows **Deployment failed** | [Configuration › When a deployment fails](../platform-guide/configuration.md#when-a-deployment-fails) |
+| GPU nodes: which drivers and CUDA version DKubeX needs | [Installing DKubeX › GPU nodes](../install/installation.md#gpu-nodes) |
 
 ## Sign-in, licenses and access
 
@@ -28,7 +31,9 @@ to the task it belongs to, so you also get the surrounding steps.
 | A blocked user raised a license request | [Licensing › Handle license requests](../platform-guide/licensing.md#handle-license-requests) |
 | A user's access request was approved, but they still can't open the app | [Access Requests › Approve a request](../platform-guide/access-requests.md#approve-a-request) |
 | A user was assigned to an app, but it doesn't appear on their Apps page | [Application Management › Manage users and roles](../platform-guide/application-management.md#manage-users-and-roles-for-an-application) |
-| An App Store install shows Failed | [Application Management › Install an application](../platform-guide/application-management.md#install-an-application) |
+| An App Store install shows Failed | [Application Management › When an install fails](../platform-guide/application-management.md#when-an-install-fails) |
+| An App Store app stays in Installing | [Application Management › Installs that stay in Installing](../platform-guide/application-management.md#installs-that-stay-in-installing) |
+| Nobody can sign in with GitHub after an authentication change | [Configuration › Sign-in problems after an authentication change](../platform-guide/configuration.md#sign-in-problems-after-an-authentication-change) |
 | The **Admin** link is missing from the header | [User Management › Edit a user](../platform-guide/user-management.md#edit-a-user) |
 | The SecureLLM admin pages (Providers, User Policies, Guardrails) are missing | [SecureLLM › Administrator features](../applications/securellm/admin-features.md#administrator-features) |
 

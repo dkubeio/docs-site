@@ -32,7 +32,68 @@ Search installed applications by name with the search box.
    Ready**.
 
 If an install fails, the application appears under the **Failed** filter, where you can review the
-reason and retry.
+reason and retry. See [When an install fails](#when-an-install-fails).
+
+## When an install fails
+
+A failed install appears on the **Applications** tab under the **Failed** filter, with the reason. Open
+**Actions** on the application and choose:
+
+- **View logs** to see the details.
+- **Retry install** to try again.
+- **Edit Values & Retry** to change the Helm values first, then try again.
+
+Applications the platform installs for you can't be retried here. Fix them by applying their
+configuration again under **Config** (see [Configuration](configuration.md)). Platform tools, such as
+pgAdmin and MinIO, also show **Failed** when their route is missing. They can't be retried or
+uninstalled from the admin console.
+
+### Reasons for a failed install
+
+Each reason is a label in the application's status timeline.
+
+| Reason | Meaning |
+|---|---|
+| **ProvisioningFailed** | The application's database, MinIO bucket or Redis user couldn't be created. On a managed PostgreSQL, this is typically because the platform's database user lacks `CREATEROLE` or `CREATEDB` (see [External PostgreSQL](../install/installation.md#external-postgresql)). |
+| **HelmInstallFailed** | The chart was rejected during deployment, for example because of repository authentication, an admission webhook, a quota, or a resource that already exists. |
+| **RoutingSetupFailed** | The application is running, but its address couldn't be worked out. This is a problem in the application's chart, so retrying won't help. |
+| **Cancelled** | The install was cancelled. This shows briefly, then the application is removed. |
+| **Installation error** | A generic error. Use **View logs** for the details. |
+
+### Installs that stay in Installing
+
+Some problems don't fail an install. If the application's images can't be pulled, or the cluster
+doesn't have enough CPU, memory or GPU for it, the application stays **Installing**. DKubeX keeps
+waiting for its pods for up to 48 hours. Check **View logs**, and use **Cancel install** to stop the
+install.
+
+### Expired licenses
+
+A license never fails an install. An application whose license has expired shows under the
+**Expired** filter, and users are blocked when they open it. See [Licensing](licensing.md).
+
+### Retrying a failed install
+
+Retrying is safe. A retry reinstalls the application in place and reuses the database, bucket and
+credentials already created for it, so the data in its database is kept. Anything stored only inside
+the application's own deployment is removed and recreated. Clicking **Install** on a failed
+application retries it the same way.
+
+### Cancelling an install or upgrade
+
+To stop an install or upgrade in progress, click **Cancel install** on the application's card, or
+open **Actions** → **Cancel installation**. A cancelled install is removed. A cancelled upgrade returns
+the application to its previous version.
+
+### Who can do what
+
+| Action | Who |
+|---|---|
+| Retry an install | Any user who can open the application catalog. |
+| Retry with changed values (**Edit Values & Retry**) | Administrators. |
+| See the reason (**View logs**) | Administrators. |
+| Uninstall | Administrators. |
+| Cancel an install | Administrators, or the user who started the install. |
 
 (manage-users-and-roles-for-an-application)=
 ## Manage users and roles for an application
@@ -48,6 +109,9 @@ The assigned users can open the application through single sign-on on their next
 1. On the **Applications** tab, open **Actions** on the installed application → **Edit Values & Update**.
 2. Change the version and/or the Helm values.
 3. Apply the update. The application updates in place and stays available.
+
+If an update fails, the application keeps running on its previous version, so you can review the logs
+and try again.
 
 ## Uninstall an application
 
