@@ -172,6 +172,45 @@ for html in html_files:
     html.write_text(updated, encoding="utf-8")
 PY
 
+# Renamed versions: keep the old addresses working. For every HTML page of the
+# new version, write a page at the old version's address that sends the browser
+# to the same page in the new version, keeping any #anchor and query string.
+# Skipped while the old tag still exists (its own pages are built then).
+"$PYTHON_BIN" - <<'PY'
+from pathlib import Path
+import os
+
+OLD_TO_NEW = {"v3.1.3": "v3.1.2"}  # docs v3.1.3 was renamed v3.1.2 (no v3.1.3 release)
+BASE_URL = "https://dkubex2.dkube.io/"
+PAGE = """<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Page moved</title>
+<meta name="robots" content="noindex">
+<link rel="canonical" href="{url}">
+<meta http-equiv="refresh" content="0; url={rel}">
+<script>location.replace("{rel}" + location.search + location.hash);</script>
+</head>
+<body>
+<p>This page has moved to <a href="{rel}">{url}</a>.</p>
+</body>
+</html>
+"""
+
+for old, new in OLD_TO_NEW.items():
+  old_root, new_root = Path(f"docs-{old}"), Path(f"docs-{new}")
+  if old_root.exists() or not new_root.is_dir():
+    continue
+  for page in new_root.rglob("*.html"):
+    rel_path = page.relative_to(new_root)
+    target = old_root / rel_path
+    target.parent.mkdir(parents=True, exist_ok=True)
+    rel = Path(os.path.relpath(page, target.parent)).as_posix()
+    url = f"{BASE_URL}{new_root.as_posix()}/{rel_path.as_posix()}"
+    target.write_text(PAGE.format(rel=rel, url=url), encoding="utf-8")
+PY
+
 # Remove temporary multiversion staging directory.
 rm -rf .multiversion
 
