@@ -1,8 +1,8 @@
 ---
-og:description: "Where to look when something in DKubeX doesn't work, and how to tell the docs team what to improve on a page."
+og:description: "Where to look when something in DKubeX doesn't work, how to contact the DKube team, and how to tell the docs team what to improve on a page."
 myst:
   html_meta:
-    description: "Where to look when something in DKubeX doesn't work, and how to tell the docs team what to improve on a page."
+    description: "Where to look when something in DKubeX doesn't work, how to contact the DKube team, and how to tell the docs team what to improve on a page."
 ---
 
 # Getting help
@@ -16,6 +16,11 @@ myst:
 - **Search**, at the top of every page, searches all pages of the version you are reading.
 - If you run an older version of DKubeX, read the docs for that version: see
   [Docs versions](docs-versions.md).
+
+## Contact the DKube team
+
+If the docs don't solve your problem, open a request on the DKube support portal at
+[cep.dkube.io](https://cep.dkube.io).
 
 ## Tell us about a page
 
