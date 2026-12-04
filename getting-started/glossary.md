@@ -14,10 +14,13 @@ full.
 |---|---|---|
 | Access request | A request from a user for access to an application they aren't assigned to. An administrator approves or dismisses it. | [Access Requests](../platform-guide/access-requests.md) |
 | `Application` custom resource | The declarative Kubernetes resource each installed application is modeled as. The platform reconciles it into a Helm release, so you never run Helm by hand. | [Application Management](../platform-guide/application-management.md) |
+| App rail | Where DKubeX shows the tiles of the applications you can open. An app you publish from your workspace with `d3x` appears there as its own tile. | [d3x CLI Reference](../reference/d3x-cli.md) |
 | App Store | The page where users install applications, such as their Workspace. | [Workspace](../applications/workspace/index.md) |
 | Browse Catalog | The admin console tab (under **Applications**) that lists the applications an administrator can install. | [Application Management](../platform-guide/application-management.md) |
 | Cluster ID | The identifier of your cluster. A license is bound to one cluster, so DKube needs it to issue a license. | [Licensing](../platform-guide/licensing.md#get-your-cluster-id) |
+| Cluster operator | A person with direct access to the cluster (`kubectl`), who reads logs, manages secrets, and sets firewall and network access rules. Not the same as the platform administrator, who works in the admin console. | [Security](../platform-guide/security.md#who-can-do-what) |
 | CRD | A Kubernetes custom resource definition. DKubeX uses the `Application` CRD for applications; ModelStudio deploys LLMs as KubeAI `Model` CRDs and ML models as KServe `InferenceService` CRDs. | [Application Management](../platform-guide/application-management.md), [ModelStudio › Deploying models](../applications/modelstudio/deploying-models.md) |
+| `d3x` | The DKubeX command-line tool that comes with every workspace. It publishes an app you built in your workspace as a tile in the DKubeX app rail. | [d3x CLI Reference](../reference/d3x-cli.md) |
 | Deployer | The component that serves an LLM deployed from ModelStudio, chosen in the deploy form: **KubeAI** (CPU or GPU, all engines) or **NVIDIA Dynamo** (vLLM). | [ModelStudio › Deploying models](../applications/modelstudio/deploying-models.md#the-llm-deploy-form) |
 | `dkubex-installer` | The Helm chart that installs DKubeX. Its values are listed in the Helm Values Reference. | [Helm Values Reference](../reference/helm-values.md) |
 | GGUF | A quantized model format. The Ollama engine runs GGUF models, so a model can be deployed without a GPU. | [Deploying a Model on CPU](../tutorials/end-to-end-workflows/model-management/deploying-a-model-on-cpu.md) |

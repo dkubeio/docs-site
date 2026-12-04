@@ -86,6 +86,9 @@ Or in an application configuration:
 
 Save the configuration.
 
+The base URL, headers and endpoints your tool needs are listed in the
+[SecureLLM API Reference](../../../reference/securellm-api.md).
+
 ---
 
 ### Step 4: Send Requests Through SecureLLM
