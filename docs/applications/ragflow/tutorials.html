@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en" data-accent-color="violet" data-content_root="../../">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Workflows - DKubeX Documentation</title><link rel="shortcut icon" href="../../_static/DKube_Icon_512x512.svg"/><link rel="index" title="Index" href="../../genindex.html" /><link rel="search" title="Search" href="../../search.html" /><link rel="next" title="Langflow" href="../langflow/index.html" /><link rel="prev" title="Team &amp; Sharing" href="team-and-sharing.html" />
+      <link rel="canonical" href="https://dkubex2.dkube.io/applications/ragflow/tutorials.html" /><script>
+    function setColorMode(t){let e=document.documentElement;e.setAttribute("data-color-mode",t);let a=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches,s=t;"auto"===t&&(s=a?"dark":"light"),"light"===s?(e.classList.remove("dark"),e.classList.add("light")):(e.classList.remove("light"),e.classList.add("dark"))}
+    setColorMode(localStorage._theme||"auto");
+  </script><link rel="stylesheet" type="text/css" href="../../_static/pygments.css?v=e1a1ceaf" />
+    <link rel="stylesheet" type="text/css" href="../../_static/shibuya.css?v=2ceb65ce" />
+    <link rel="stylesheet" type="text/css" href="../../_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="../../_static/sphinx-design.min.css?v=6a604523" />
+    <link media="print" rel="stylesheet" type="text/css" href="../../_static/print.css?v=20ff2c19" />
+    <link rel="stylesheet" type="text/css" href="../../_static/custom.css?v=8db3b08d" />
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --sy-f-text: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+  --sy-f-heading: "Inter", var(--sy-f-sys), var(--sy-f-cjk), sans-serif;
+}
+</style>
+    
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta property="og:title" content="Workflows" />
+<meta property="og:type" content="website" />
+<meta property="og:url" content="https://dkubex2.dkube.io/applications/ragflow/tutorials.html" />
+<meta property="og:site_name" content="DKubeX Documentation" />
+<meta property="og:description" content="These walkthroughs chain together the tasks described in Using models on DKubeX, Knowledge bases and Chat into end-to-end scenarios. Each one is based on a R..." />
+<meta property="og:image" content="https://dkubex2.dkube.io/_static/dkubex-docs-card.png" />
+<meta property="og:image:alt" content="DKubeX Documentation" />
+<meta name="description" content="These walkthroughs chain together the tasks described in Using models on DKubeX, Knowledge bases and Chat into end-to-end scenarios. Each one is based on a R..." />
+
+  <link rel="icon" type="image/png" sizes="32x32" href="../../_static/favicon-32.png">
+<link rel="apple-touch-icon" href="../../_static/apple-touch-icon.png"><script src="https://www.dkube.io/docs.js" defer></script></head>
+<body><div class="sy-head">
+  <div class="sy-head-blur"></div>
+  <div class="sy-head-inner sy-container mx-auto">
+    <a class="sy-head-brand" href="../../index.html">
+      <img class="light-logo" src="../../_static/DKube_Icon_512x512.svg" alt="DKubeX Documentation" height="28" loading="lazy" />
+      <img class="dark-logo" src="../../_static/DKube_Icon_512x512.svg" alt="DKubeX Documentation" height="28" loading="lazy" />
+      <strong>DKubeX Documentation</strong>
+    </a>
+    <div class="sy-head-nav" id="head-nav">
+      <nav class="sy-head-links"></nav>
+      <div class="sy-head-extra flex items-center print:hidden"><form class="searchbox flex items-center" action="../../search.html" method="get">
+  <input type="text" name="q" placeholder="Search" />
+  <kbd>/</kbd>
+</form><div class="nav-versions">
+    <button type="button" aria-label="Versions">
+      <span class="md:hidden">Versions</span>
+      <span class="hidden md:inline version-label">v3.1.5 <span class="version-latest-badge">Latest</span></span>
+      <i class="i-lucide chevron-down"></i>
+    </button>
+    <div class="nav-versions-choices">
+      <ul><li><a href="../../../docs-v3.1.2/index.html">v3.1.2</a></li><li><a href="../../../docs-v2.1.4/index.html">v2.1.4</a></li><li><a href="../../../docs-v0.2.2/index.html">v0.2.2</a></li><li><a href="../../../docs-v0.2.0/index.html">v0.2.0</a></li><li><a href="../../../docs-v0.1.5/index.html">v0.1.5</a></li><li><a href="../../../docs-v0.1/index.html">v0.1</a></li></ul>
+    </div>
+  </div><div class="sy-head-socials">
+  <a href="https://github.com/dkubeio/docs-site/" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a>
+  <a href="https://www.youtube.com/@DKube_OC" aria-label="YouTube">
+    <iconify-icon icon="simple-icons:youtube"></iconify-icon>
+  </a></div></div>
+    </div>
+    <div class="sy-head-actions flex items-center shrink-0 print:hidden"><button class="js-theme theme-switch flex items-center"
+data-aria-auto="Switch to light color mode"
+data-aria-light="Switch to dark color mode"
+data-aria-dark="Switch to auto color mode">
+<i class="i-lucide theme-icon"></i>
+</button><button class="md:hidden flex items-center js-menu" aria-label="Menu" type="button" aria-controls="head-nav" aria-expanded="false">
+        <div class="hamburger">
+          <span class="hamburger_1"></span>
+          <span class="hamburger_2"></span>
+          <span class="hamburger_3"></span>
+        </div>
+      </button>
+    </div>
+  </div>
+</div>
+<div class="sy-page sy-container flex mx-auto">
+  <aside id="lside" class="sy-lside md:w-72 md:shrink-0 print:hidden">
+    <div class="sy-lside-inner md:sticky">
+      <div class="sy-scrollbar p-6">
+        <div class="globaltoc" data-expand-depth="1"><p class="caption" role="heading" aria-level="3"><span class="caption-text">Contents</span></p>
+<ul class="current">
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../getting-started/index.html">Get started</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../getting-started/platform-overview.html">Platform Overview</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../getting-started/architecture-and-specifications.html">Architecture &amp; Specifications</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../getting-started/quickstart.html">Quickstart</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../getting-started/glossary.html">Glossary</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../install/index.html">Install and upgrade</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../install/installation.html">Installing DKubeX</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../install/platform-upgrade.html">Platform Upgrade</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../install/uninstall.html">Uninstall DKubeX</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../platform-guide/index.html">Platform Guide</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../platform-guide/user-management.html">User Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../platform-guide/access-requests.html">Access Requests</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../platform-guide/application-management.html">Application Management</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../platform-guide/configuration.html">Configuration</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../platform-guide/security.html">Security</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../platform-guide/workspaces.html">Workspaces</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../platform-guide/licensing.html">Licensing</a></li>
+</ul>
+</li>
+<li class="toctree-l1 current"><a class="reference internal" href="../index.html">Applications</a><ul class="current">
+<li class="toctree-l2"><a class="reference internal" href="../workspace/index.html">Workspace</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../workspace/getting-started.html">Getting Started</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workspace/managing-workspaces.html">Managing Your Workspace</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workspace/using-your-workspace.html">Using Your Workspace</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workspace/working-with-agents.html">Working with AI Agents</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../workspace/tutorials.html">Workflows</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../modelstudio/index.html">ModelStudio</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../modelstudio/getting-started.html">Getting Started</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../modelstudio/tutorials.html">Workflows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../modelstudio/deploying-models.html">Deploying Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../modelstudio/playground.html">Playground Guide</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../mlflow/index.html">MLflow</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../mlflow/getting-started.html">Getting started</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../mlflow/user-features.html">Core features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../mlflow/tutorials.html">Workflows</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../securellm/index.html">SecureLLM</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../securellm/getting-started.html">Getting Started</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../securellm/user-features.html">Core Features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../securellm/admin-features.html">Administrator Features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../securellm/tutorials.html">Workflows</a></li>
+</ul>
+</li>
+<li class="toctree-l2 current"><a class="reference internal" href="index.html">RAGFlow</a><ul class="current">
+<li class="toctree-l3"><a class="reference internal" href="getting-started.html">Getting Started</a></li>
+<li class="toctree-l3"><a class="reference internal" href="models.html">Using Models on DKubeX</a></li>
+<li class="toctree-l3"><a class="reference internal" href="knowledge-bases.html">Knowledge Bases</a></li>
+<li class="toctree-l3"><a class="reference internal" href="chat.html">Chat</a></li>
+<li class="toctree-l3"><a class="reference internal" href="agents.html">Agents</a></li>
+<li class="toctree-l3"><a class="reference internal" href="team-and-sharing.html">Team &amp; Sharing</a></li>
+<li class="toctree-l3 current"><a class="current reference internal" href="#">Workflows</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../langflow/index.html">Langflow</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../langflow/getting-started.html">Getting Started</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../langflow/building-flows.html">Building Flows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../langflow/components.html">Components</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../langflow/deploying-flows.html">Deploying Flows</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../langflow/tutorials.html">Workflows</a></li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../sre/index.html">SRE &#8212; Site Reliability Engineer</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../sre/getting-started.html">Getting started</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sre/user-features.html">Core features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sre/admin-features.html">Administrator features</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../sre/tutorials.html">Workflows</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../tutorials/index.html">Tutorials</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/end-to-end-workflows/index.html">End-to-End Workflows</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../tutorials/end-to-end-workflows/model-management/index.html">Model Management</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../tutorials/end-to-end-workflows/model-management/deploying-a-model-on-cpu.html">Deploying a Model on CPU</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../tutorials/end-to-end-workflows/model-management/deploying-a-model-on-gpu.html">Deploying a Model on GPU</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../tutorials/end-to-end-workflows/model-management/deploying-a-model-on-multiple-gpus.html">Deploying a Model on Multiple GPUs on the Same Host</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../tutorials/end-to-end-workflows/model-management/testing-a-model-in-the-playground.html">Testing a Model in the Playground</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../tutorials/end-to-end-workflows/model-management/deploying-an-ml-model.html">Deploying an ML Model</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../tutorials/end-to-end-workflows/llm-governing/index.html">LLM Governing</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../tutorials/end-to-end-workflows/llm-governing/configuring-and-enabling-ai-providers-in-securellm.html">Configuring and Enabling AI Providers in SecureLLM</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../tutorials/end-to-end-workflows/llm-governing/creating-and-using-api-keys-in-securellm.html">Creating and Using API Keys in SecureLLM</a></li>
+<li class="toctree-l4"><a class="reference internal" href="../../tutorials/end-to-end-workflows/llm-governing/testing-and-deploying-guardrail-policies-in-securellm.html">Test and Deploy a Guardrail Policy in SecureLLM</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../tutorials/end-to-end-workflows/rag/index.html">RAG</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../tutorials/end-to-end-workflows/rag/building-a-legal-contract-qa-assistant-on-dkubex.html">Building a Legal Contract Q&amp;A Assistant on DKubeX</a></li>
+</ul>
+</li>
+<li class="toctree-l3"><a class="reference internal" href="../../tutorials/end-to-end-workflows/mlops/index.html">MLOps</a><ul>
+<li class="toctree-l4"><a class="reference internal" href="../../tutorials/end-to-end-workflows/mlops/training-and-deploying-an-ml-model-on-dkubex.html">Training and Deploying an ML Model on DKubeX</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l2"><a class="reference internal" href="../../tutorials/coding-agents/index.html">Coding Agents</a><ul>
+<li class="toctree-l3"><a class="reference internal" href="../../tutorials/coding-agents/using-claude-code-in-dkubex-workspace-with-a-claude-subscription.html">Using Claude Code in DKubeX Workspace with a Claude Subscription</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../tutorials/coding-agents/using-claude-code-in-dkubex-workspace-with-dkubex-or-cloud-provider-models.html">Using Claude Code in DKubeX Workspace with DKubeX or Cloud Provider Models</a></li>
+<li class="toctree-l3"><a class="reference internal" href="../../tutorials/coding-agents/building-and-hosting-an-app-in-dkubex-workspace-with-a-coding-agent.html">Building, Hosting, and Publishing an App with a Coding Agent</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../reference/index.html">Reference</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/helm-values.html">Helm Values Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/d3x-cli.html">d3x CLI Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/securellm-api.html">SecureLLM API Reference</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../reference/troubleshooting.html">Troubleshooting</a></li>
+</ul>
+</li>
+<li class="toctree-l1 _expand"><a class="reference internal" href="../../support/index.html">Versions and help</a><ul>
+<li class="toctree-l2"><a class="reference internal" href="../../support/docs-versions.html">Docs versions</a></li>
+<li class="toctree-l2"><a class="reference internal" href="../../support/getting-help.html">Getting help</a></li>
+</ul>
+</li>
+</ul>
+        </div>
+      </div>
+    </div>
+  </aside>
+  <div class="lside-overlay js-menu" role="button" aria-label="Close left sidebar" aria-controls="lside" aria-expanded="false"></div>
+  <aside id="rside" class="sy-rside pb-3 w-64 shrink-0 order-last">
+    <button class="rside-close js-menu xl:hidden" aria-label="Close Table of Contents" type="button" aria-controls="rside" aria-expanded="false">
+      <i class="i-lucide close"></i>
+    </button>
+    <div class="sy-scrollbar sy-rside-inner px-6 xl:top-16 xl:sticky xl:pl-0 pt-6 pb-4"><div class="localtoc"><h3>On this page</h3><ul>
+<li><a class="reference internal" href="#answer-questions-about-internal-policies">Answer questions about internal policies</a><ul>
+<li><a class="reference internal" href="#prepare-your-documents">Prepare your documents</a></li>
+<li><a class="reference internal" href="#build-the-assistant">Build the assistant</a></li>
+<li><a class="reference internal" href="#check-the-answers">Check the answers</a></li>
+<li><a class="reference internal" href="#keep-it-current">Keep it current</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#compare-research-papers-across-documents">Compare research papers across documents</a><ul>
+<li><a class="reference internal" href="#prepare-your-papers">Prepare your papers</a></li>
+<li><a class="reference internal" href="#id1">Build the assistant</a></li>
+<li><a class="reference internal" href="#ask-the-comparison-question">Ask the comparison question</a></li>
+<li><a class="reference internal" href="#id2">Check the answers</a></li>
+<li><a class="reference internal" href="#add-more-papers">Add more papers</a></li>
+</ul>
+</li>
+</ul>
+</div><div id="ethical-ad-placement" data-ea-publisher="readthedocs"></div></div>
+  </aside>
+  <div class="rside-overlay js-menu" role="button" aria-label="Close Table of Contents" aria-controls="rside" aria-expanded="false"></div>
+  <main class="sy-main w-full max-sm:max-w-full print:pt-6">
+<div class="sy-breadcrumbs" role="navigation">
+  <div class="sy-breadcrumbs-inner flex items-center">
+    <div class="md:hidden mr-3">
+      <button class="js-menu" aria-label="Menu" type="button" aria-controls="lside" aria-expanded="false">
+        <i class="i-lucide menu"></i>
+      </button>
+    </div>
+    <ol class="flex-1" itemscope itemtype="https://schema.org/BreadcrumbList"><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../../index.html"><span itemprop="name">DKubeX Documentation</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="1" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="../index.html"><span itemprop="name">Applications</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="2" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <a itemprop="item" href="index.html"><span itemprop="name">RAGFlow</span></a>
+        <span>/</span>
+        <meta itemprop="position" content="3" />
+      </li><li itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
+        <strong itemprop="name">Workflows</strong>
+        <meta itemprop="position" content="4" />
+      </li></ol>
+    <div class="xl:hidden ml-1">
+      <button class="js-menu" aria-label="Show table of contents" type="button" aria-controls="rside"
+        aria-expanded="false">
+        <i class="i-lucide outdent"></i>
+      </button>
+    </div>
+  </div>
+</div><div class="flex flex-col break-words justify-between">
+      <div class="relative min-w-0 max-w-6xl px-6 pb-6 pt-8 xl:px-12">
+  <div class="copy-page-wrapper relative pb-4 lg:absolute lg:top-8 lg:right-6 xl:right-12">
+  <div id="copy-page-trigger">
+    <button
+      type="button"
+      class="js-copy px-3 py-1 inline-flex items-center gap-1"
+      data-url="https://dkubex2.dkube.io/_sources/applications/ragflow/tutorials.md.txt"
+    >
+      <i class="i-lucide" data-icon="copy"></i>
+      <span>Copy page</span>
+    </button>
+    <button class="js-menu px-2 py-1" type="button" aria-label="More actions"
+      aria-haspopup="menu" aria-expanded="false" aria-controls="copy-page-content">
+      <i class="i-lucide chevron-down"></i>
+    </button>
+  </div>
+  <div id="copy-page-content" role="menu" aria-orientation="vertical" aria-hidden="true">
+    <div role="presentation">
+      <div class="flex flex-col" role="group">
+        <button class="js-copy" type="button" role="menuitem"
+          data-url="https://dkubex2.dkube.io/_sources/applications/ragflow/tutorials.md.txt">
+          <span class="iconify-icon">
+            <i class="i-lucide" data-icon="copy"></i>
+          </span>
+          <span>Copy page</span>
+        </button>
+        <a role="menuitem" href="https://dkubex2.dkube.io/_sources/applications/ragflow/tutorials.md.txt" target="_blank" rel="nofollow"><iconify-icon icon="bi:markdown"></iconify-icon>
+            <span>View as Markdown</span></a><a role="menuitem" href="https://chatgpt.com/?hints=search&q=Read%20https%3A//dkubex2.dkube.io/_sources/applications/ragflow/tutorials.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:openai"></iconify-icon>
+          <span>Open in ChatGPT</span>
+        </a><a role="menuitem" href="https://claude.ai/new?q=Read%20https%3A//dkubex2.dkube.io/_sources/applications/ragflow/tutorials.md.txt%20so%20I%20can%20ask%20questions%20about%20it." target="_blank" rel="nofollow">
+          <iconify-icon icon="bi:claude"></iconify-icon>
+          <span>Open in Claude</span>
+        </a></div>
+    </div>
+  </div>
+</div><article class="yue" role="main">
+          <section id="workflows">
+<h1>Workflows<a class="headerlink" href="#workflows" title="Link to this heading">#</a></h1>
+<p>These walkthroughs chain together the tasks described in <a class="reference internal" href="models.html"><span class="std std-doc">Using models on DKubeX</span></a>, <a class="reference internal" href="knowledge-bases.html"><span class="std std-doc">Knowledge bases</span></a> and <a class="reference internal" href="chat.html"><span class="std std-doc">Chat</span></a> into end-to-end scenarios. Each one is based on a RAGFlow use case from ragflow.io, adapted to RAGFlow on DKubeX.</p>
+<p>Before you start either walkthrough, set up your models: add the built-in <strong>DKubeX</strong> provider on the <strong>Model providers</strong> page and choose your default chat and embedding models. The models you can pick are the ones deployed in ModelStudio. See <a class="reference internal" href="models.html"><span class="std std-doc">Using models on DKubeX</span></a>.</p>
+<section id="answer-questions-about-internal-policies">
+<h2>Answer questions about internal policies<a class="headerlink" href="#answer-questions-about-internal-policies" title="Link to this heading">#</a></h2>
+<p>Build a chat assistant that answers employees’ questions about travel approval and expense rules from your current policy documents, and cites the policy each answer comes from. This walkthrough is based on the ragflow.io use case <a class="reference external" href="https://ragflow.io/docs/use_cases#answer-questions-about-internal-policies">Answer questions about internal policies</a>.</p>
+<section id="prepare-your-documents">
+<h3>Prepare your documents<a class="headerlink" href="#prepare-your-documents" title="Link to this heading">#</a></h3>
+<p>Gather the documents the assistant should answer from, for example:</p>
+<ul class="simple">
+<li><p>the current travel policy</p></li>
+<li><p>the expense reimbursement rules</p></li>
+<li><p>any exceptions that apply to particular departments or teams</p></li>
+</ul>
+<p>Leave out old versions of a policy. If you must keep more than one version, make clear in each document which group or period it applies to.</p>
+</section>
+<section id="build-the-assistant">
+<h3>Build the assistant<a class="headerlink" href="#build-the-assistant" title="Link to this heading">#</a></h3>
+<ol class="arabic simple">
+<li><p>Create a dataset named <code class="docutils literal notranslate"><span class="pre">Travel</span> <span class="pre">policies</span></code>.</p></li>
+<li><p>On its <strong>Configuration</strong> page, choose the <strong>General</strong> chunking method and your embedding model.</p></li>
+<li><p>Upload your policy documents and parse them.</p></li>
+<li><p>Click each parsed file to open its <strong>Chunk</strong> page. Check that the approval rules and the department exceptions appear in the chunks.</p></li>
+<li><p>On the <strong>Retrieval testing</strong> page, enter a question about one of the exceptions in <strong>Test text</strong> and click <strong>Testing</strong>. Check that both the general rule and the exception come back.</p></li>
+<li><p>Click the <strong>Chat</strong> tab, then <strong>Create an assistant</strong>.</p></li>
+<li><p>Under <strong>Assistant settings</strong>:</p>
+<ul class="simple">
+<li><p>Set <strong>Assistant name</strong> to <code class="docutils literal notranslate"><span class="pre">Travel</span> <span class="pre">policy</span> <span class="pre">assistant</span></code>.</p></li>
+<li><p>Select the <code class="docutils literal notranslate"><span class="pre">Travel</span> <span class="pre">policies</span></code> dataset under <strong>Datasets</strong>.</p></li>
+<li><p>Keep <strong>Show quote</strong> enabled, so every answer shows the policy text it is based on.</p></li>
+<li><p>In <strong>Empty response</strong>, enter a reply for questions the policies don’t cover, for example: <code class="docutils literal notranslate"><span class="pre">No</span> <span class="pre">relevant</span> <span class="pre">policy</span> <span class="pre">was</span> <span class="pre">found.</span> <span class="pre">Please</span> <span class="pre">contact</span> <span class="pre">the</span> <span class="pre">policy</span> <span class="pre">owner.</span></code></p></li>
+</ul>
+</li>
+<li><p>Under <strong>Prompt settings</strong>, add to the <strong>System</strong> prompt that the assistant must cite its sources, name any exception that applies, and say so when the documents don’t answer the question. Keep the <code class="docutils literal notranslate"><span class="pre">{knowledge}</span></code> variable in the prompt.</p></li>
+<li><p>Under <strong>Model settings</strong>, pick your chat model and keep the <strong>Precise</strong> creativity preset.</p></li>
+<li><p>Save the assistant.</p></li>
+</ol>
+</section>
+<section id="check-the-answers">
+<h3>Check the answers<a class="headerlink" href="#check-the-answers" title="Link to this heading">#</a></h3>
+<p>Before you ask anything, set the thinking mode in the message box to <strong>Naive</strong>. The <strong>Empty response</strong> reply only works in <strong>Naive</strong> mode.</p>
+<p>Ask the assistant at least four kinds of question:</p>
+<ul class="simple">
+<li><p>a general approval rule, for example who approves international travel</p></li>
+<li><p>a rule that has a department exception</p></li>
+<li><p>what you need to submit to claim a hotel expense</p></li>
+<li><p>something the policies don’t cover, for example holiday costs</p></li>
+</ul>
+<p>For each answer, open the citations and check that the quoted text supports it. The assistant is ready when it:</p>
+<ul class="simple">
+<li><p>answers the questions the policies cover</p></li>
+<li><p>applies the department exception where it applies</p></li>
+<li><p>cites its sources</p></li>
+<li><p>gives your <strong>Empty response</strong> reply, rather than an invented answer, for the question the policies don’t cover</p></li>
+</ul>
+<p>Exceptions are the rules an assistant is most likely to miss. If one is missed, rerun the retrieval test and check that the exception’s chunk comes back alongside the general rule.</p>
+</section>
+<section id="keep-it-current">
+<h3>Keep it current<a class="headerlink" href="#keep-it-current" title="Link to this heading">#</a></h3>
+<p>When a policy changes, remove the old version from the dataset, upload and parse the new one, and ask the affected questions again.</p>
+</section>
+</section>
+<section id="compare-research-papers-across-documents">
+<h2>Compare research papers across documents<a class="headerlink" href="#compare-research-papers-across-documents" title="Link to this heading">#</a></h2>
+<p>Build a chat assistant that compares several research papers on their methods, evaluation conditions, results and limitations, with a citation for each point. This walkthrough is based on the ragflow.io use case <a class="reference external" href="https://ragflow.io/docs/use_cases#investigate-research-questions-across-documents">Investigate research questions across documents</a>.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The ragflow.io version of this use case turns on an agentic retrieval mode with a separate decision model. RAGFlow on DKubeX does not offer that mode, so the steps below use a standard chat assistant.</p>
+</div>
+<section id="prepare-your-papers">
+<h3>Prepare your papers<a class="headerlink" href="#prepare-your-papers" title="Link to this heading">#</a></h3>
+<p>Pick three papers whose text is readable and whose titles are clear. Each should include its experimental results and its limitations.</p>
+<p>Before you start, write down one method and one limitation from each paper. You will use these notes to check the assistant’s answers.</p>
+</section>
+<section id="id1">
+<h3>Build the assistant<a class="headerlink" href="#id1" title="Link to this heading">#</a></h3>
+<ol class="arabic simple">
+<li><p>Create a dataset named <code class="docutils literal notranslate"><span class="pre">Research</span> <span class="pre">comparison</span></code>.</p></li>
+<li><p>On its <strong>Configuration</strong> page, choose a chunking method and your embedding model. <strong>General</strong> works for a first test; see <a class="reference internal" href="knowledge-bases.html#select-a-chunking-method"><span class="std std-ref">Select a chunking method</span></a> for the other templates. Keep the <strong>DeepDoc</strong> PDF parser so tables and page layout are recognised.</p></li>
+<li><p>Upload the three papers and parse them.</p></li>
+<li><p>Click each parsed paper to open its <strong>Chunk</strong> page. Check that its equations, tables and experiment conditions are readable. If they are not, try another PDF parser and parse the paper again.</p></li>
+<li><p>On the <strong>Retrieval testing</strong> page, ask a question about each paper in <strong>Test text</strong> and click <strong>Testing</strong>. Check that chunks from the right paper come back.</p></li>
+<li><p>Click the <strong>Chat</strong> tab, then <strong>Create an assistant</strong>.</p></li>
+<li><p>Under <strong>Assistant settings</strong>, name the assistant, select the <code class="docutils literal notranslate"><span class="pre">Research</span> <span class="pre">comparison</span></code> dataset under <strong>Datasets</strong>, and keep <strong>Show quote</strong> enabled.</p></li>
+<li><p>Under <strong>Model settings</strong>, pick your chat model.</p></li>
+<li><p>Save the assistant.</p></li>
+</ol>
+</section>
+<section id="ask-the-comparison-question">
+<h3>Ask the comparison question<a class="headerlink" href="#ask-the-comparison-question" title="Link to this heading">#</a></h3>
+<p>Ask one question that names all three papers and says exactly what to compare. For example, replacing the titles in brackets with your own:</p>
+<div class="highlight-text notranslate"><div class="highlight"><pre><span></span><span data-line="1">Compare [Paper A], [Paper B] and [Paper C]. For each paper, give its method,
+</span><span data-line="2">the data and conditions it was evaluated on, its reported results and its
+</span><span data-line="3">limitations. Put this in a table with the columns Paper, Method, Evaluation
+</span><span data-line="4">conditions, Reported results, Limitations and Sources, with a citation for
+</span><span data-line="5">each cell. Then explain which results can fairly be compared, and list
+</span><span data-line="6">anything the papers do not report.
+</span></pre></div>
+</div>
+</section>
+<section id="id2">
+<h3>Check the answers<a class="headerlink" href="#id2" title="Link to this heading">#</a></h3>
+<ul class="simple">
+<li><p>The table has all six columns and covers all three papers.</p></li>
+<li><p>Each paper’s method and limitation match your notes.</p></li>
+<li><p>Each citation opens a passage that supports the cell it is attached to.</p></li>
+<li><p>Results are compared only where the papers use comparable data and metrics.</p></li>
+</ul>
+<p>Then ask a narrower follow-up question, such as one detail from a single paper. Check that the assistant says when the papers don’t report something, rather than inventing it.</p>
+<p>If an important section of a paper is missing from the answers, check its chunks and rerun the retrieval test before you change the prompt.</p>
+</section>
+<section id="add-more-papers">
+<h3>Add more papers<a class="headerlink" href="#add-more-papers" title="Link to this heading">#</a></h3>
+<p>When you add papers to the dataset, parse them, ask a comparison question again, and check that the new papers’ evidence appears in the answer.</p>
+</section>
+</section>
+</section>
+
+        </article><button class="back-to-top" type="button">
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+    <path d="M13 20h-2V8l-5.5 5.5-1.42-1.42L12 4.16l7.92 7.92-1.42 1.42L13 8v12z"></path>
+  </svg>
+  <span>Back to top</span>
+</button><div class="navigation flex print:hidden"><div class="navigation-prev">
+    <a href="team-and-sharing.html">
+      <i class="i-lucide chevron-left"></i>
+      <div class="page-info">
+        <span>Previous</span><div class="title">Team &amp; Sharing</div></div>
+    </a>
+  </div><div class="navigation-next">
+    <a href="../langflow/index.html">
+      <div class="page-info">
+        <span>Next</span>
+        <div class="title">Langflow</div>
+      </div>
+      <i class="i-lucide chevron-right"></i>
+    </a>
+  </div></div></div>
+    </div>
+  </main>
+</div>
+<footer class="sy-foot">
+  <div class="sy-foot-inner sy-container mx-auto">
+    <div class="sy-foot-reserved md:flex justify-between items-center">
+      <div class="sy-foot-copyright"><p>&copy; 2026, dkube.io. All rights reserved. Last updated on: 04.12.2026. Documentation version: v3.1.5</p>
+  
+  <p>
+    Made with
+    
+    <a href="https://www.sphinx-doc.org/">Sphinx</a> and
+    
+    <a href="https://shibuya.lepture.com">Shibuya theme</a>.
+  </p>
+</div>
+      <div class="sy-foot-socials">
+  <a href="https://github.com/dkubeio/docs-site/" aria-label="GitHub">
+    <iconify-icon icon="simple-icons:github"></iconify-icon>
+  </a>
+  <a href="https://www.youtube.com/@DKube_OC" aria-label="YouTube">
+    <iconify-icon icon="simple-icons:youtube"></iconify-icon>
+  </a><a href="https://www.dkube.io" aria-label="Website" target="_blank" rel="noopener noreferrer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="12" cy="12" r="10"></circle>
+      <path d="M2 12h20"></path>
+      <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+    </svg>
+  </a>
+</div>
+    </div>
+  </div>
+</footer>
+      <script src="../../_static/documentation_options.js?v=7d6d678b"></script>
+      <script src="../../_static/doctools.js?v=9a2dae69"></script>
+      <script src="../../_static/sphinx_highlight.js?v=dc90522c"></script>
+      <script src="../../_static/clipboard.min.js?v=a7894cd8"></script>
+      <script src="../../_static/copybutton.js?v=f281be69"></script>
+      <script data-sd-tabs-storage-prefix="sphinx-design-tab-id-" src="../../_static/design-tabs.js?v=fcb327ea"></script>
+      <script src="../../_static/shibuya.js?v=50760d75"></script>
+      <script src="../../_static/footer-dkube-link.js?v=47e90260"></script>
+      <script src="../../_static/version-badge.js?v=433fc88a"></script></body>
+</html>
