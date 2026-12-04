@@ -36,13 +36,13 @@ to the task it belongs to, so you also get the surrounding steps.
 
 | Problem | Fix |
 |---|---|
-| An LLM stays in Pending, Downloading or Starting | [Deploying Models › LLM deployment lifecycle](../applications/modelstudio/deploying-models.md#llm-deployment-lifecycle) |
+| An LLM stays in Pending, or shows a pod status such as CrashLoopBackOff | [Deploying Models › LLM deployment lifecycle](../applications/modelstudio/deploying-models.md#llm-deployment-lifecycle) |
 | A NIM model stays in Deploying for a long time | [Deploying Models › NIM deployment lifecycle](../applications/modelstudio/deploying-models.md#nim-deployment-lifecycle) |
 | A model doesn't use the GPU | [Deploying a Model on GPU › Deploy the model](../tutorials/end-to-end-workflows/model-management/deploying-a-model-on-gpu.md#deploy-the-model) |
 | A model deployed on several GPUs leaves the extra GPUs idle | [Deploying a Model on Multiple GPUs › Step 2](../tutorials/end-to-end-workflows/model-management/deploying-a-model-on-multiple-gpus.md#step-2-deploy-across-the-gpus) |
 | A model won't deploy on CPU | [Deploying a Model on CPU › Steps](../tutorials/end-to-end-workflows/model-management/deploying-a-model-on-cpu.md#steps) |
 | A deployed model doesn't appear in the Playground | [Playground › Tips](../applications/modelstudio/playground.md#tips) |
-| Vision, image generation or speech-to-text doesn't work in the Playground | [Playground › Coming in future KubeAI releases](../applications/modelstudio/playground.md#coming-in-future-kubeai-releases) |
+| Vision, image generation or speech-to-text doesn't work in the Playground | [Deploying Models › Vision, Image Generation and Speech to Text](../applications/modelstudio/deploying-models.md#vision-image-generation-and-speech-to-text) |
 
 ## Workspace and coding agents
 
@@ -64,6 +64,7 @@ to the task it belongs to, so you also get the surrounding steps.
 | Applying environment variables restarted the workspace | [Using Your Workspace › Environment variables](../applications/workspace/using-your-workspace.md#environment-variables) |
 | Applying a default model restarted the workspace | [Working with AI Agents › Using your organization's models](../applications/workspace/working-with-agents.md#using-your-organizations-models) |
 | SSH from your local editor is rejected | [Workspace Workflows › Connect from your local editor over SSH](../applications/workspace/tutorials.md#connect-from-your-local-editor-over-ssh) |
+| `ssh` to a workspace times out | [Security › Workspace SSH ports](../platform-guide/security.md#workspace-ssh-ports) |
 | A dev server at `<your-workspace-url>/<port>/` gives a gateway error or a blank page | [Using Your Workspace › Running your own services](../applications/workspace/using-your-workspace.md#running-your-own-services) |
 
 ## Publishing apps
@@ -80,7 +81,7 @@ to the task it belongs to, so you also get the surrounding steps.
 
 | Problem | Fix |
 |---|---|
-| The assistant makes things up when nothing relevant is retrieved | [Chat › Assistant settings](../applications/ragflow/chat.md#assistant-settings) |
+| The assistant makes things up when nothing relevant is retrieved | [Chat › Assistant settings](../applications/ragflow/chat.md#assistant-settings), [Workflows › Answer questions about internal policies](../applications/ragflow/tutorials.md#answer-questions-about-internal-policies) |
 | Answers ignore your documents | [Knowledge Bases › Run a retrieval test](../applications/ragflow/knowledge-bases.md#run-a-retrieval-test) |
 | PDF parsing is very slow | [Knowledge Bases › Select a PDF parser](../applications/ragflow/knowledge-bases.md#select-a-pdf-parser) |
 | Uploaded files aren't parsed | [Knowledge Bases › Upload and parse files](../applications/ragflow/knowledge-bases.md#upload-and-parse-files) |
