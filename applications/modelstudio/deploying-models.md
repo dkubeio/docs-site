@@ -23,7 +23,7 @@ You can filter by:
 
 | Filter | Options |
 |--------|---------|
-| Task (**All Tasks**) | Text Generation, Embeddings, Reranking, Text to Speech *(Speech Recognition and Image Generation — coming in future KubeAI releases)* |
+| Task (**All Tasks**) | Text Generation, Embeddings, Reranking, Speech to Text, Vision, Image Generation, Text to Speech |
 | Format (**All Formats**) | GGUF (quantized), Safetensors, PyTorch |
 | Quantization (**All Quantizations**) | Q4_K_M, Q4_0, Q5_K_M, Q6_K, Q8_0, FP16, BF16 |
 | Input modality (**Input**) | Text, Image, Audio, Video, File |
@@ -59,9 +59,9 @@ Click a model card to open its side panel, then click **Deploy** to open the **D
 
 Deployed models are visible to all users.
 
-:::{admonition} Supported features in the current KubeAI release
+:::{admonition} Supported features in KubeAI
 :class: note
-`TextGeneration`, `TextEmbedding`, `Reranking`, `TextToSpeech`. Support for `SpeechToText`, `ImageText` (Vision), and `ImageGeneration` is planned for future KubeAI releases.
+`TextGeneration`, `TextEmbedding`, `Reranking`, `TextToSpeech`, `SpeechToText`, `ImageText` (Vision), and `ImageGeneration`. See [Vision, Image Generation and Speech to Text](#vision-image-generation-and-speech-to-text) for what the last three need.
 :::
 
 #### Resource profiles
@@ -81,23 +81,60 @@ The form says: *Leave 0 for standard GPU allocation. Set a value to enable HAMi 
 
 ---
 
+### Vision, Image Generation and Speech to Text
+
+These model types deploy from the **LLM Catalog** like any other LLM. Each has its own requirements.
+
+#### Vision models
+
+- For HuggingFace models tagged `image-text-to-text`, the form picks the **OLlama** engine by default. You can switch to **vLLM**.
+- The model must support vision, for example Qwen2-VL, LLaVA or Gemma 3.
+
+#### Image Generation models
+
+- Image Generation needs a GPU. Any GPU profile works, including your own profiles from **Resource Profiles**.
+- Only diffusion models supported by vLLM-Omni 0.20 load.
+- The Playground gets images through chat completions. To generate an image from the API, do the same: send the prompt to `/v1/chat/completions` and read the image from the `image_url` part of the reply. `/v1/images/generations` is available only for NVIDIA NIM image models.
+
+#### Speech to Text models
+
+- Whisper models must be in CTranslate2 format: use the `Systran/faster-whisper-*` models. If you pick an `openai/whisper-*` model, the form swaps in its Systran equivalent automatically.
+- Speech to Text runs with the **FasterWhisper** engine. It runs on the CPU when there is no GPU, and uses a CUDA image on NVIDIA GPU nodes.
+
+---
+
 ### LLM deployment lifecycle
 
-After you click **Deploy**, the KubeAI `Model` CRD is created. KubeAI reconciles the resource:
+After you click **Deploy**, ModelStudio creates a Kubernetes resource for the model, and the deployer brings it up. The resource and the statuses you see depend on the **Deployer**.
 
-```
-Pending → Downloading → Starting → Running
-```
+Monitor progress in the **Dashboard** model table or the **LLM Deployments** page.
+
+#### KubeAI
+
+KubeAI deployments create a KubeAI `Model` CRD. The status comes from the model's pods:
 
 | Status | Meaning |
 |--------|---------|
-| `Pending` | CRD created, pods not yet scheduled |
-| `Downloading` | Model weights being pulled from HuggingFace |
-| `Starting` | Pods scheduled, inference server initializing |
-| `Running` | Model ready to serve requests |
-| `Failed` | Pod could not start — check cluster logs |
+| `Pending` | No pod is running for the model yet |
+| The pod's own status, for example `ContainerCreating` or `Running (not ready)` | The pod is being set up, or the inference server is starting and downloading the model weights from HuggingFace |
+| The pod's own status, for example `CrashLoopBackOff` | The pod could not start. Check the **Pods**, **Logs** and **Events** tabs of the deployment |
+| `Running` | Every pod is ready, and the model serves requests |
+| `Scaled-to-zero` | The minimum replica count is `0` and no pod is running |
 
-Monitor progress in the **Dashboard** model table or the **LLM Deployments** page.
+There is no separate `Downloading` or `Starting` status: the weights download while the pod starts.
+
+#### NVIDIA Dynamo
+
+NVIDIA Dynamo deployments create a `DynamoGraphDeployment`. The status comes from the `DynamoGraphDeployment` itself:
+
+| Status | Meaning |
+|--------|---------|
+| `pending` | The deployment is created but not set up yet |
+| `initializing` | The deployment is starting, and the model is not ready to serve yet |
+| `Running` | The model serves requests |
+| `failed` | The deployment failed |
+| `Scaled-to-zero` | The model is scaled to zero replicas. It stays stopped until someone scales it up with **Actions → Scale** |
+| `Cache-unavailable` | The disk for the shared model cache isn't available (its storage volume can't bind), so the model can't load |
 
 ---
 

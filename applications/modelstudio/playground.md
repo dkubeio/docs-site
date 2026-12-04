@@ -13,9 +13,9 @@ Select a model from the dropdown at the top, then choose a tab for the capabilit
 | Embeddings | Yes | Yes (NIM Embedding models) |
 | Reranking | Yes | Yes (NIM Reranking models) |
 | Text to Speech | Yes | — |
-| Vision (Image + Text) | Coming in a future KubeAI release | Yes (NIM Vision-Language models) |
-| Image Generation | Coming in a future KubeAI release | — |
-| Speech to Text | Coming in a future KubeAI release | — |
+| Vision (Image + Text) | Yes | Yes (NIM Vision-Language models) |
+| Image Generation | Yes | — |
+| Speech to Text | Yes | — |
 
 :::{admonition} Self-hosted NIM models that are still deploying
 :class: note
@@ -91,33 +91,41 @@ Synthesize speech from text.
 
 ---
 
-## Coming in future KubeAI releases
+(coming-in-future-kubeai-releases)=
 
-The following tabs are present in the UI but require KubeAI model types that are not yet available. They will become functional once the corresponding KubeAI support ships.
-
-### Vision (image + text)
+## Vision (image + text)
 
 Send images alongside text to vision-capable models.
 
-- Click the **Attach Image** button to upload an image
+- Click the image button (**Attach image**) to upload an image
 - Type a question or instruction about the image
 - The model receives both the image and text in the same message
 
-### Image Generation
+The model must support vision, for example Qwen2-VL, LLaVA or Gemma 3. See [Vision models](./deploying-models.md#vision-models) for how to deploy one.
+
+---
+
+## Image Generation
 
 Generate images from a text prompt.
 
 - Enter a text prompt describing the image
-- Click **Generate**
+- Press **Enter** or click the **Generate image** button
 - The generated image is displayed inline
 
-### Speech to Text
+Image Generation models need a GPU. See [Image Generation models](./deploying-models.md#image-generation-models).
+
+---
+
+## Speech to Text
 
 Transcribe audio to text.
 
-- Click **Record** to capture audio from your microphone, or upload an audio file
-- Click **Transcribe**
-- The transcription appears in the output panel
+- Click the microphone button (**Record audio**) to record from your microphone, and click it again to stop, or click **Upload audio file** to upload an audio file
+- The audio is transcribed as soon as the recording stops or the file is uploaded
+- The transcription appears as the reply in the conversation
+
+See [Speech to Text models](./deploying-models.md#speech-to-text-models) for which Whisper models to deploy.
 
 ---
 

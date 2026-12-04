@@ -48,7 +48,7 @@ Browse models and deploy LLM models directly. The page has three source tabs —
 **Filters:**
 | Filter | Options |
 |--------|---------|
-| Task (**All Tasks**) | Text Generation, Embeddings, Reranking, Text to Speech *(Speech Recognition and Image Generation — coming in future KubeAI releases)* |
+| Task (**All Tasks**) | Text Generation, Embeddings, Reranking, Speech to Text, Vision, Image Generation, Text to Speech |
 | Format (**All Formats**) | GGUF, Safetensors, PyTorch |
 | Quantization (**All Quantizations**) | Q4_K_M, Q4_0, Q5_K_M, Q6_K, Q8_0, FP16, BF16 |
 | Input modality (**Input**) | Text, Image, Audio, Video, File |
@@ -57,7 +57,7 @@ Browse models and deploy LLM models directly. The page has three source tabs —
 Each model card shows the model's tags, task type, input and output modality (**In** / **Out**), downloads, likes, and date; gated models carry a **Gated** badge. Click a card to open its side panel (**Info**, **Model Config**, **Gen Config**), then click **Deploy** to open the deployment form.
 
 :::{note}
-Filtering by modality or task for unsupported model types (Vision, Image Generation, STT) will show models in **LLM Catalog**, but KubeAI cannot yet serve them. Support is planned for future releases.
+Vision, Image Generation and Speech to Text models can be deployed, but each has its own requirements: a model that supports vision, a GPU for Image Generation, and Whisper models in CTranslate2 format for Speech to Text. See [Vision, Image Generation and Speech to Text](./deploying-models.md#vision-image-generation-and-speech-to-text).
 :::
 
 ![The LLM Catalog's HuggingFace tab: the search box, the All Tasks, All Formats, All Quantizations, Input and Output filters, the Trending tab, and model cards with tags, modality, downloads, likes and dates](./media/catalog-page.png)
@@ -89,7 +89,7 @@ See [The deployment detail page](./deploying-models.md#the-deployment-detail-pag
 
 A unified inference workbench for testing your deployed LLM models.
 
-**Currently supported model types in KubeAI:**
+**Supported model types in KubeAI:**
 
 | Tab | Description |
 |-----|-------------|
@@ -98,13 +98,11 @@ A unified inference workbench for testing your deployed LLM models.
 | **Embeddings** | Generate vector embeddings for a piece of text |
 | **Reranking** | Rerank a list of passages by relevance to a query |
 | **Text to Speech** | Synthesize speech from text |
+| **Vision** | Ask a question about an image you attach |
+| **Image Generation** | Generate an image from a text prompt |
+| **Speech to Text** | Transcribe a recording or an uploaded audio file |
 
 Token usage (prompt, completion, total) is shown after each response. Responses can be copied to the clipboard.
-
-:::{admonition} Coming in future KubeAI releases
-:class: note
-Vision (image + text), Image Generation, and Speech to Text will be supported once the corresponding KubeAI model types become available.
-:::
 
 ![Playground chat interface](./media/playground-chat.png)
 
@@ -151,7 +149,7 @@ The **New Resource Profile** form captures:
 - **Memory** request and optional limit
 - **GPU** type and count (count `0` = no GPU)
 - **GPU node target** (optional) — leave it blank to use any available GPU node (recommended unless you have multiple GPU types), or pin an instance type (for example `g5.4xlarge`, for cloud autoscaling) or a GPU product (for example `NVIDIA-A10G`, on-prem / GPU Operator)
-- **Tolerations** — click **Add** for each one
+- **Tolerations** (optional) — let the model's pods run on tainted nodes, which an administrator reserves for some workloads, such as dedicated GPU nodes. Click **Add** for each taint and fill in its key, the operator (**Equal** matches the key and value, **Exists** the key alone), the value, and the effect (**NoSchedule**, **PreferNoSchedule**, **NoExecute**, or **Any**), as set on the node; ask your administrator if unsure. Leave it empty if your nodes have no taints.
 
 Click **Save Profile** to create it.
 
