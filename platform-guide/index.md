@@ -13,6 +13,8 @@ Platform**.
 - **[Access Requests](access-requests.md)** — approve or dismiss users' requests for application access.
 - **[Application Management](application-management.md)** — install, upgrade, and uninstall applications.
 - **[Configuration](configuration.md)** — authentication, TLS, storage, and platform components.
+- **[Security](security.md)** — who can do what, sign-in, TLS, where secrets are kept, and the ports the
+  platform uses.
 - **[Workspaces](workspaces.md)** — view and manage per-user developer workspaces.
 - **[Licensing](licensing.md)** — cluster ID, licenses, and seats.
 
@@ -48,6 +50,7 @@ user-management
 access-requests
 application-management
 configuration
+security
 workspaces
 licensing
 ```

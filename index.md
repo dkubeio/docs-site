@@ -40,7 +40,7 @@ For administrators: install DKubeX on your cluster with Helm, the hardware it ne
 :link: platform-guide/index
 :link-type: doc
 
-Configuration, user and access management, the application catalog, workspaces, and licensing.
+Configuration, user and access management, the application catalog, security, workspaces, and licensing.
 :::
 
 :::{grid-item-card} Applications
@@ -61,7 +61,7 @@ End-to-end workflows across model management, LLM governance, RAG, and MLOps —
 :link: reference/index
 :link-type: doc
 
-The Helm values of the installer chart, and Troubleshooting: every known problem with a link to its fix.
+The Helm values of the installer chart, the d3x CLI, the SecureLLM API, and Troubleshooting: every known problem with a link to its fix.
 :::
 
 :::{grid-item-card} Versions and help

@@ -119,6 +119,9 @@ workspace before you publish it to the App Store. Use either of these options.
 
 **Option 1 — Use the `d3x` command**
 
+`d3x` is the DKubeX command-line tool that comes with every workspace. Its commands are listed in the
+[d3x CLI Reference](../../reference/d3x-cli.md).
+
 1. Open the DKubeX workspace **Terminal**.
 2. Run:
 
