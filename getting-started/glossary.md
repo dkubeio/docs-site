@@ -13,6 +13,7 @@ full.
 | Term | Meaning | See |
 |---|---|---|
 | Access request | A request from a user for access to an application they aren't assigned to. An administrator approves or dismisses it. | [Access Requests](../platform-guide/access-requests.md) |
+| Air-gapped installation | An installation of DKubeX on a cluster with no internet access. The cluster pulls its images from a container registry on your own network, such as Harbor. | [Air-gapped installation](../install/air-gapped-installation.md) |
 | `Application` custom resource | The declarative Kubernetes resource each installed application is modeled as. The platform reconciles it into a Helm release, so you never run Helm by hand. | [Application Management](../platform-guide/application-management.md) |
 | App Store | The page where users install applications, such as their Workspace. | [Workspace](../applications/workspace/index.md) |
 | Browse Catalog | The admin console tab (under **Applications**) that lists the applications an administrator can install. | [Application Management](../platform-guide/application-management.md) |
@@ -23,6 +24,8 @@ full.
 | GGUF | A quantized model format. The Ollama engine runs GGUF models, so a model can be deployed without a GPU. | [Deploying a Model on CPU](../tutorials/end-to-end-workflows/model-management/deploying-a-model-on-cpu.md) |
 | Guardrail | An automatic safety filter in SecureLLM that inspects AI requests and responses before they reach the AI or your users. | [SecureLLM › Admin features](../applications/securellm/admin-features.md#guardrails) |
 | HAMi | The GPU sharing component (scheduler and device plugin) installed with DKubeX. It lets several models share one GPU through ModelStudio's **GPU Memory (GiB)** setting. | [Helm Values Reference](../reference/helm-values.md), [ModelStudio › Deploying models](../applications/modelstudio/deploying-models.md) |
+| Harbor | The container registry used in an air-gapped installation. It holds the DKubeX images mirrored from the public registries. | [Air-gapped installation](../install/air-gapped-installation.md#1-set-up-the-container-registry) |
+| K3s | A lightweight Kubernetes distribution. The air-gapped installation installs it offline on the cluster nodes. | [Air-gapped installation](../install/air-gapped-installation.md#2-install-k3s-offline) |
 | KServe | The serving layer for classic machine-learning models (for example sklearn, XGBoost, PyTorch), deployed from an MLflow registry or HuggingFace. | [Architecture & Specifications](architecture-and-specifications.md), [ModelStudio](../applications/modelstudio/index.md) |
 | KubeAI | The serving layer for large language models and embedding models. | [Architecture & Specifications](architecture-and-specifications.md), [ModelStudio](../applications/modelstudio/index.md) |
 | License, seat | DKubeX applications are gated by seat-based licenses. A license is issued for one cluster and grants a number of seats per application: one seat per user, per application. | [Licensing](../platform-guide/licensing.md) |
