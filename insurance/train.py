@@ -1,106 +1,120 @@
 import os
 import time
-import ray
 import pandas as pd
 import mlflow
-import mlflow.sklearn
+import mlflow.xgboost
+from mlflow.models import infer_signature
+from mlflow.entities import Metric
+from mlflow.tracking import MlflowClient
 
-from ray import get_runtime_context
 from sklearn.model_selection import train_test_split
 from sklearn.metrics import r2_score, mean_absolute_error
-from sklearn.ensemble import HistGradientBoostingRegressor
+from xgboost import XGBRegressor
 
 
 # -------------------------------------------------
-# Ray task
+# Training
 # -------------------------------------------------
-@ray.remote
 def train_and_log_model():
+
     # -----------------------------
     # Config
     # -----------------------------
-    INPUT_DATA_PATH = os.getenv("DATASET_PATH", "/mnt/input")
-    INPUT_FILE = os.path.join(INPUT_DATA_PATH, "pre_processed.csv")
+    INPUT_DATA_PATH = os.getenv("DATASET_PATH", ".")
+    INPUT_FILE = os.path.join(INPUT_DATA_PATH, "dataset.csv")
 
-    MLFLOW_EXPERIMENT_NAME = os.getenv("PROJECT_NAME", "Default")
+    MLFLOW_EXPERIMENT_NAME = (
+        os.getenv("EXPERIMENT_NAME")
+        or os.getenv("PROJECT_NAME", "Default")
+    )
+
     USER = os.getenv("USER", "unknown")
 
     MAX_ITER = int(os.getenv("EPOCHS", 100))
-    LEARNING_RATE = float(os.getenv("LEARNING_RATE", 0.05))
+    LEARNING_RATE = float(os.getenv("LEARNING_RATE", 0.1))
+    MAX_DEPTH = int(os.getenv("MAX_DEPTH", 6))
 
-    print("Loading:", INPUT_FILE)
-    data = pd.read_csv(INPUT_FILE)
-
-    # -----------------------------
-    # MLflow experiment
-    # -----------------------------
-    if MLFLOW_EXPERIMENT_NAME:
-        exp = mlflow.get_experiment_by_name(MLFLOW_EXPERIMENT_NAME)
-        if not exp:
-            print("Creating MLflow experiment:", MLFLOW_EXPERIMENT_NAME)
-            mlflow.create_experiment(MLFLOW_EXPERIMENT_NAME)
-        mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
-    else:
-        mlflow.set_experiment("Default")
+    REGISTERED_MODEL_NAME = os.getenv("REGISTERED_MODEL_NAME")
 
     # -----------------------------
-    # Features / target
+    # Load Dataset
     # -----------------------------
-    X = data.drop("charges", axis=1)
-    y = data["charges"]
+    df = pd.read_csv(INPUT_FILE)
+
+    # Cast features to float64 so the MLflow signature uses doubles instead of
+    # integers; integer columns can't hold missing values at inference time.
+    X = df.drop(columns=["charges"]).astype("float64")
+    y = df["charges"]
 
     # -----------------------------
-    # Train / test split
+    # Train-Test Split
     # -----------------------------
     X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=0.2, random_state=1211
+        X,
+        y,
+        test_size=0.2,
+        random_state=1211
     )
 
-    # -----------------------------
-    # Ray runtime metadata
-    # -----------------------------
-    runtime_ctx = get_runtime_context()
-    job_id = runtime_ctx.get_job_id()
-    cluster = os.environ.get("HOSTNAME", "raycluster").split("-")[0]
-
-    print("cluster:", cluster)
-    print("job_id :", job_id)
-
     tags = {
-        "experiment_name": MLFLOW_EXPERIMENT_NAME,
-        "job_id": job_id,
-        "ray cluster": cluster
+        "experiment_name": MLFLOW_EXPERIMENT_NAME
     }
 
     # -----------------------------
     # Model
     # -----------------------------
-    model = HistGradientBoostingRegressor(
-        max_depth=6,
+    model = XGBRegressor(
+        n_estimators=MAX_ITER,
         learning_rate=LEARNING_RATE,
-        max_iter=MAX_ITER,
-        random_state=1211
+        max_depth=MAX_DEPTH,
+        random_state=42,
+        objective="reg:squarederror",
+        eval_metric="rmse"
     )
 
     # -----------------------------
-    # Train + log to MLflow
+    # MLflow Tracking
     # -----------------------------
-    start_time = time.time()
+    mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
 
     with mlflow.start_run():
+
         mlflow.set_tags(tags)
 
-        mlflow.log_params({
-            "max_depth": 6,
-            "learning_rate": LEARNING_RATE,
-            "max_iter": MAX_ITER
-        })
+        # Train Model
+        model.fit(
+            X_train.to_numpy(),
+            y_train.to_numpy(),
+            eval_set=[(X_test.to_numpy(), y_test.to_numpy())],
+            verbose=False
+        )
+        val_rmse = model.evals_result()["validation_0"]["rmse"]
+        X_test_np = X_test.to_numpy()
+        now_ms = int(time.time() * 1000)
+        step_metrics = []
+        for step, rmse in enumerate(val_rmse):
+            step_preds = model.predict(X_test_np, iteration_range=(0, step + 1))
+            step_metrics += [
+                Metric("val_root mean squared error(rmse)", float(rmse), now_ms, step),
+                Metric("val_r-squared(Coefficient of Determination)(r2)", float(r2_score(y_test, step_preds)), now_ms, step),
+                Metric("val_mean absolute error(mae)", float(mean_absolute_error(y_test, step_preds)), now_ms, step),
+            ]
 
-        print("Training started...")
-        model.fit(X_train, y_train)
+        # log_batch accepts at most 1000 metrics per request, so send in chunks
+        # (100 rounds x 3 metrics = 300, but EPOCHS may be set higher).
+        client = MlflowClient()
+        run_id = mlflow.active_run().info.run_id
+        for i in range(0, len(step_metrics), 1000):
+            client.log_batch(run_id, metrics=step_metrics[i:i + 1000])
 
+        # -----------------------------
+        # Prediction
+        # -----------------------------
+        preds = model.predict(X_test.to_numpy())
+
+        # -----------------------------
         # Evaluation
-        preds = model.predict(X_test)
+        # -----------------------------
         r2 = r2_score(y_test, preds)
         mae = mean_absolute_error(y_test, preds)
 
@@ -108,28 +122,38 @@ def train_and_log_model():
         print(f"R2  : {r2:.3f}")
         print(f"MAE : {mae:.2f}")
 
-        mlflow.log_metric("r2", r2)
-        mlflow.log_metric("mae", mae)
-        mlflow.log_metric(
-            "training_time_sec",
-            time.time() - start_time
-        )
+        # -----------------------------
+        # Log Parameters
+        # -----------------------------
+        mlflow.log_param("n_estimators", MAX_ITER)
+        mlflow.log_param("learning_rate", LEARNING_RATE)
+        mlflow.log_param("max_depth", MAX_DEPTH)
+        mlflow.log_param("objective", "reg:squarederror")
 
-        # Log model
-        mlflow.sklearn.log_model(
-            model,
-            artifact_path="model"
+        # -----------------------------
+        # Log XGBoost Model
+        # -----------------------------
+        signature = infer_signature(X_train, preds)
+        mlflow.xgboost.log_model(
+            model.get_booster(),
+            artifact_path="model",
+            model_format="json",
+            signature=signature,
+            registered_model_name=REGISTERED_MODEL_NAME
         )
 
     print("Model logged successfully")
-    print("Go to MLflow UI → Run → Artifacts → model")
+    print("Registered model:", REGISTERED_MODEL_NAME)
 
-    return {"r2": r2, "mae": mae}
+    return {
+        "r2": r2,
+        "mae": mae
+    }
 
 
-ray.init(address="auto")
-
-result_ref = train_and_log_model.remote()
-result = ray.get(result_ref)
+# -------------------------------------------------
+# Execute Training
+# -------------------------------------------------
+result = train_and_log_model()
 
 print("Training finished:", result)
