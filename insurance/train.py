@@ -95,13 +95,11 @@ def train_and_log_model():
         for step, rmse in enumerate(val_rmse):
             step_preds = model.predict(X_test_np, iteration_range=(0, step + 1))
             step_metrics += [
-                Metric("val_root mean squared error(rmse)", float(rmse), now_ms, step),
-                Metric("val_r-squared(Coefficient of Determination)(r2)", float(r2_score(y_test, step_preds)), now_ms, step),
-                Metric("val_mean absolute error(mae)", float(mean_absolute_error(y_test, step_preds)), now_ms, step),
+                Metric("val_root_mean_squared_error", float(rmse), now_ms, step),
+                Metric("val_r_squared", float(r2_score(y_test, step_preds)), now_ms, step),
+                Metric("val_mean_absolute_error", float(mean_absolute_error(y_test, step_preds)), now_ms, step),
             ]
 
-        # log_batch accepts at most 1000 metrics per request, so send in chunks
-        # (100 rounds x 3 metrics = 300, but EPOCHS may be set higher).
         client = MlflowClient()
         run_id = mlflow.active_run().info.run_id
         for i in range(0, len(step_metrics), 1000):
@@ -128,7 +126,6 @@ def train_and_log_model():
         mlflow.log_param("n_estimators", MAX_ITER)
         mlflow.log_param("learning_rate", LEARNING_RATE)
         mlflow.log_param("max_depth", MAX_DEPTH)
-        mlflow.log_param("objective", "reg:squarederror")
 
         # -----------------------------
         # Log XGBoost Model
