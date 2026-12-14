@@ -1,175 +1,250 @@
+import json
 import os
 import subprocess
+import tempfile
 import time
-import pandas as pd
-import mlflow
-import mlflow.xgboost
-from mlflow.models import infer_signature
-from mlflow.entities import Metric
-from mlflow.tracking import MlflowClient
 
+import mlflow
+import numpy as np
+import pandas as pd
+import xgboost as xgb
+from mlflow.entities import Metric
+from mlflow.models import ModelSignature
+from mlflow.tracking import MlflowClient
+from mlflow.types.schema import ColSpec, Schema
+from sklearn.metrics import mean_absolute_error, r2_score
 from sklearn.model_selection import train_test_split
-from sklearn.metrics import r2_score, mean_absolute_error
 from xgboost import XGBRegressor
 
+CONFIG_PBTXT = """backend: "fil"
+max_batch_size: 32768
+input [
+  {{
+    name: "input__0"
+    data_type: TYPE_FP32
+    dims: [ {n_features} ]
+  }}
+]
+output [
+  {{
+    name: "output__0"
+    data_type: TYPE_FP32
+    dims: [ 1 ]
+  }}
+]
+instance_group [{{ kind: KIND_GPU }}]
+parameters [
+  {{
+    key: "model_type"
+    value: {{ string_value: "xgboost_json" }}
+  }},
+  {{
+    key: "output_class"
+    value: {{ string_value: "false" }}
+  }}
+]
+dynamic_batching {{ }}
+"""
 
-# -------------------------------------------------
-# Training
-# -------------------------------------------------
-def train_and_log_model():
 
-    # -----------------------------
-    # Config
-    # -----------------------------
-    INPUT_DATA_PATH = os.getenv("DATASET_PATH", ".")
-    INPUT_FILE = os.path.join(INPUT_DATA_PATH, "dataset.csv")
+class MlflowEpochLogger(xgb.callback.TrainingCallback):
+    """Log RMSE, MAE and R2 to MLflow after every boosting round.
 
-    MLFLOW_EXPERIMENT_NAME = (
-        os.getenv("EXPERIMENT_NAME")
-        or os.getenv("PROJECT_NAME", "Default")
+    RMSE and MAE come from XGBoost's own evaluation of the eval sets, so no
+    extra predictions are needed. R2 is derived from the RMSE:
+    R2 = 1 - MSE / Var(y), which is exactly sklearn's r2_score.
+    Metrics are buffered and sent with log_batch (at most 1000 per call).
+    """
+
+    def __init__(self, run_id, datasets, flush_every=100):
+        # datasets: [(xgboost eval name, metric prefix, y values), ...]
+        self.client = MlflowClient()
+        self.run_id = run_id
+        self.datasets = [(name, prefix, float(np.var(y))) for name, prefix, y in datasets]
+        self.flush_every = flush_every
+        self.buffer = []
+
+    def _flush(self):
+        for i in range(0, len(self.buffer), 1000):
+            self.client.log_batch(self.run_id, metrics=self.buffer[i:i + 1000])
+        self.buffer = []
+
+    def after_iteration(self, model, epoch, evals_log):
+        ts = int(time.time() * 1000)
+        for name, prefix, y_var in self.datasets:
+            log = evals_log.get(name, {})
+            rmse = float(log["rmse"][-1])
+            mae = float(log["mae"][-1])
+            self.buffer += [
+                Metric(f"{prefix}_root_mean_squared_error", rmse, ts, epoch),
+                Metric(f"{prefix}_mean_absolute_error", mae, ts, epoch),
+                Metric(f"{prefix}_r_squared", 1.0 - rmse ** 2 / y_var, ts, epoch),
+            ]
+        if (epoch + 1) % self.flush_every == 0:
+            self._flush()
+        return False  # False = keep training
+
+    def after_training(self, model):
+        self._flush()
+        return model
+
+
+def check_gpu(device):
+    if not device.startswith("cuda"):
+        return
+    try:
+        gpus = subprocess.run(
+            ["nvidia-smi", "-L"], capture_output=True, text=True, check=True
+        ).stdout.strip()
+    except (FileNotFoundError, subprocess.CalledProcessError):
+        raise SystemExit(
+            "No NVIDIA GPU found (nvidia-smi failed). Run this on a GPU node, "
+            "or set DEVICE=cpu."
+        )
+    print("GPUs:\n" + gpus)
+
+
+def column_signature(feature_names, target_name):
+    """Signature with the feature names as inputs and the target as output.
+
+    This is what MLflow's Schema section shows. Triton itself takes the same
+    features as one FP32 tensor, input__0, in this column order, and returns
+    output__0 (the target); those tensor names are kept in the "triton"
+    flavor of the MLmodel.
+    """
+    return ModelSignature(
+        inputs=Schema([ColSpec("double", c) for c in feature_names]),
+        outputs=Schema([ColSpec("double", target_name)]),
     )
 
-    USER = os.getenv("USER", "unknown")
 
+def write_triton_repo(root, model_name, booster, feature_names, target_name,
+                      signature, run_id):
+    """Lay out a Triton model repository for the FIL backend under root."""
+    version_dir = os.path.join(root, model_name, "1")
+    os.makedirs(version_dir)
+    booster.save_model(os.path.join(version_dir, "xgboost.json"))
+    with open(os.path.join(root, model_name, "config.pbtxt"), "w") as f:
+        f.write(CONFIG_PBTXT.format(n_features=len(feature_names)))
+    mlmodel = {
+        "artifact_path": "triton",
+        "flavors": {"triton": {
+            "backend": "fil",
+            "model_name": model_name,
+            "input": {"name": "input__0", "dtype": "float32",
+                      "columns": list(feature_names)},
+            "output": {"name": "output__0", "dtype": "float32",
+                       "columns": [target_name]},
+        }},
+        "run_id": run_id,
+        "signature": signature.to_dict(),
+        "mlflow_version": mlflow.__version__,
+        "utc_time_created": time.strftime("%Y-%m-%d %H:%M:%S", time.gmtime()),
+    }
+    with open(os.path.join(root, "MLmodel"), "w") as f:
+        # MLmodel is YAML; JSON is valid YAML.
+        json.dump(mlmodel, f, indent=2)
+
+
+def train_and_log_model():
+    INPUT_FILE = os.path.join(os.getenv("DATASET_PATH", "."), "dataset.csv")
+    EXPERIMENT_NAME = os.getenv("EXPERIMENT_NAME") or os.getenv("PROJECT_NAME", "Default")
     MAX_ITER = int(os.getenv("EPOCHS", 5000))
     LEARNING_RATE = float(os.getenv("LEARNING_RATE", 0.1))
     MAX_DEPTH = int(os.getenv("MAX_DEPTH", 10))
-
-    REGISTERED_MODEL_NAME = os.getenv("REGISTERED_MODEL_NAME")
-
+    REGISTERED_MODEL_NAME = os.getenv("REGISTERED_MODEL_NAME", "insurance-gpu-triton")
+    TRITON_MODEL_NAME = os.getenv("TRITON_MODEL_NAME", "insurance")
     DEVICE = os.getenv("DEVICE", "cuda")
-    if DEVICE.startswith("cuda"):
-        try:
-            gpus = subprocess.run(
-                ["nvidia-smi", "-L"], capture_output=True, text=True, check=True
-            ).stdout.strip()
-        except (FileNotFoundError, subprocess.CalledProcessError):
-            raise SystemExit(
-                "No NVIDIA GPU found (nvidia-smi failed). Run this on a GPU "
-                "node, or set DEVICE=cpu."
-            )
-        print("GPUs:\n" + gpus)
+    check_gpu(DEVICE)
 
-    # -----------------------------
-    # Load Dataset
-    # -----------------------------
     df = pd.read_csv(INPUT_FILE)
-
-    # Cast features to float64 so the MLflow signature uses doubles instead of
-    # integers; integer columns can't hold missing values at inference time.
     X = df.drop(columns=["charges"]).astype("float64")
     y = df["charges"]
-
-    # -----------------------------
-    # Train-Test Split
-    # -----------------------------
     X_train, X_test, y_train, y_test = train_test_split(
-        X,
-        y,
-        test_size=0.2,
-        random_state=1211
+        X, y, test_size=0.2, random_state=1211
     )
+    n_features = X.shape[1]
+    print("Feature order for input__0:", list(X.columns))
 
-    tags = {
-        "experiment_name": MLFLOW_EXPERIMENT_NAME
-    }
+    mlflow.set_experiment(EXPERIMENT_NAME)
+    with mlflow.start_run() as run:
+        run_id = run.info.run_id
+        mlflow.set_tags({"experiment_name": EXPERIMENT_NAME, "serving": "triton-fil-gpu"})
+        client = MlflowClient()
 
-    # -----------------------------
-    # Model
-    # -----------------------------
-    model = XGBRegressor(
-        n_estimators=MAX_ITER,
-        learning_rate=LEARNING_RATE,
-        max_depth=MAX_DEPTH,
-        random_state=42,
-        objective="reg:squarederror",
-        eval_metric="rmse",
-        tree_method="hist",
-        device=DEVICE
-    )
+        # XGBoost names the (only) eval set validation_0; the callback logs
+        # its metrics as val_* after every epoch.
+        epoch_logger = MlflowEpochLogger(run_id, [
+            ("validation_0", "val", y_test),
+        ])
+        model = XGBRegressor(
+            n_estimators=MAX_ITER,
+            learning_rate=LEARNING_RATE,
+            max_depth=MAX_DEPTH,
+            random_state=42,
+            objective="reg:squarederror",
+            eval_metric=["rmse", "mae"],
+            tree_method="hist",
+            device=DEVICE,
+            callbacks=[epoch_logger],
+        )
 
-    # -----------------------------
-    # MLflow Tracking
-    # -----------------------------
-    mlflow.set_experiment(MLFLOW_EXPERIMENT_NAME)
-
-    with mlflow.start_run():
-
-        mlflow.set_tags(tags)
-
-        # Train Model
+        X_test_np = X_test.to_numpy()
         t_start = time.time()
         model.fit(
-            X_train.to_numpy(),
-            y_train.to_numpy(),
-            eval_set=[(X_test.to_numpy(), y_test.to_numpy())],
-            verbose=False
+            X_train.to_numpy(), y_train.to_numpy(),
+            eval_set=[(X_test_np, y_test.to_numpy())],
+            verbose=False,
         )
         train_seconds = time.time() - t_start
-        print(f"Trained on {DEVICE} in {train_seconds:.2f}s")
-        model.set_params(device="cpu")
-        X_test_np = X_test.to_numpy()
-        now_ms = int(time.time() * 1000)
-        step_metrics = []
-        for step, rmse in enumerate(val_rmse):
-            step_preds = model.predict(X_test_np, iteration_range=(0, step + 1))
-            step_metrics += [
-                Metric("val_rmse", float(rmse), now_ms, step),
-                Metric("val_r2", float(r2_score(y_test, step_preds)), now_ms, step),
-                Metric("val_mae", float(mean_absolute_error(y_test, step_preds)), now_ms, step),
-            ]
-        client = MlflowClient()
-        run_id = mlflow.active_run().info.run_id
-        for i in range(0, len(step_metrics), 1000):
-            client.log_batch(run_id, metrics=step_metrics[i:i + 1000])
+        print(f"Trained {MAX_ITER} rounds on {DEVICE} in {train_seconds:.2f}s")
 
-        # -----------------------------
-        # Prediction
-        # -----------------------------
-        preds = model.predict(X_test.to_numpy())
-
-        # -----------------------------
-        # Evaluation
-        # -----------------------------
+        preds = model.predict(X_test_np)
         r2 = r2_score(y_test, preds)
         mae = mean_absolute_error(y_test, preds)
+        print(f"Evaluation  R2: {r2:.3f}  MAE: {mae:.2f}")
 
-        print("Evaluation results")
-        print(f"R2  : {r2:.3f}")
-        print(f"MAE : {mae:.2f}")
+        mlflow.log_params({
+            "n_estimators": MAX_ITER, "learning_rate": LEARNING_RATE,
+            "max_depth": MAX_DEPTH, "device": DEVICE,
+            "train_seconds": round(train_seconds, 2), "serving": "triton-fil",
+            "feature_order": ",".join(X.columns),
+        })
+        #mlflow.log_metrics({"r2": r2, "mae": mae})
 
-        # -----------------------------
-        # Log Parameters
-        # -----------------------------
-        mlflow.log_param("n_estimators", MAX_ITER)
-        mlflow.log_param("learning_rate", LEARNING_RATE)
-        mlflow.log_param("max_depth", MAX_DEPTH)
-        mlflow.log_param("device", DEVICE)
-        mlflow.log_param("train_seconds", round(train_seconds, 2))
-
-        # -----------------------------
-        # Log XGBoost Model
-        # -----------------------------
-        signature = infer_signature(X_train, preds)
-        mlflow.xgboost.log_model(
-            model.get_booster(),
-            artifact_path="model",
-            model_format="json",
-            signature=signature,
-            registered_model_name=REGISTERED_MODEL_NAME
+        # Log the Triton repository as an MLflow 3 logged model, so the
+        # registered version has a models:/ source and its Schema shows.
+        signature = column_signature(list(X.columns), "charges")
+        logged = mlflow.initialize_logged_model(
+            name="triton", source_run_id=run_id, model_type="triton"
         )
+        with tempfile.TemporaryDirectory() as tmp:
+            repo = os.path.join(tmp, "triton")
+            write_triton_repo(repo, TRITON_MODEL_NAME, model.get_booster(),
+                              list(X.columns), "charges", signature, run_id)
+            # The logged model (what gets registered; Models tab of the run).
+            client.log_model_artifacts(logged.model_id, repo)
+            # The same files in the run's Artifacts tab, under triton/.
+            mlflow.log_artifacts(repo, artifact_path="triton")
+        mlflow.finalize_logged_model(logged.model_id, "READY")
 
-    print("Model logged successfully")
-    print("Registered model:", REGISTERED_MODEL_NAME)
+    version = mlflow.register_model(
+        f"models:/{logged.model_id}", REGISTERED_MODEL_NAME
+    ).version
+    MlflowClient().update_model_version(
+        REGISTERED_MODEL_NAME, version,
+        description=(
+            "Triton FIL model on GPU.\n\n"
+            f"Request: input__0, FP32, shape [batch, {n_features}], columns in "
+            f"this order: {', '.join(X.columns)}.\n"
+            "Response: output__0, FP32, shape [batch, 1] = predicted charges."
+        ),
+    )
+    print(f"Registered {REGISTERED_MODEL_NAME} version {version}")
+    print("Deploy it from ModelStudio's ML Registry with a GPU profile;")
+    print("the format is detected as 'triton'.")
+    return {"r2": r2, "mae": mae, "version": version}
 
-    return {
-        "r2": r2,
-        "mae": mae
-    }
 
-
-# -------------------------------------------------
-# Execute Training
-# -------------------------------------------------
-result = train_and_log_model()
-print("Training finished:", result)
+if __name__ == "__main__":
+    print("Training finished:", train_and_log_model())
