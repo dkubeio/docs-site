@@ -15,6 +15,8 @@ from mlflow.types.schema import ColSpec, Schema
 from sklearn.metrics import mean_absolute_error, r2_score
 from sklearn.model_selection import train_test_split
 from xgboost import XGBRegressor
+import warnings
+warnings.filterwarnings("ignore", message=".*mismatched devices.*")
 
 CONFIG_PBTXT = """backend: "fil"
 max_batch_size: 32768
@@ -76,12 +78,13 @@ class MlflowEpochLogger(xgb.callback.TrainingCallback):
             rmse = float(log["rmse"][-1])
             mae = float(log["mae"][-1])
             self.buffer += [
-                Metric(f"{prefix}_root_mean_squared_error", rmse, ts, epoch),
-                Metric(f"{prefix}_mean_absolute_error", mae, ts, epoch),
-                Metric(f"{prefix}_r_squared", 1.0 - rmse ** 2 / y_var, ts, epoch),
+                Metric(f"root_mean_squared_error", rmse, ts, epoch),
+                Metric(f"mean_absolute_error", mae, ts, epoch),
+                Metric(f"r_squared", 1.0 - rmse ** 2 / y_var, ts, epoch),
             ]
         if (epoch + 1) % self.flush_every == 0:
             self._flush()
+            print(f"step:{epoch} rmse:{rmse} mae:{mae}")
         return False  # False = keep training
 
     def after_training(self, model):
