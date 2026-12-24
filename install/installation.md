@@ -111,6 +111,157 @@ To use an existing RWX StorageClass instead of NFS, pass its name at install tim
 When `storageClassName` is empty, DKubeX uses the `nfs` class if NFS is enabled, and the cluster's
 default StorageClass otherwise.
 
+Also harden the cluster's nodes before you install, as described in [Cluster hardening](#cluster-hardening).
+
+## Cluster hardening
+
+DKubeX keeps its credentials (database passwords, API keys, SSO client secrets, TLS keys) in
+Kubernetes Secrets, and runs user workloads next to platform services. Set these on the cluster
+before you install:
+
+| Setting | Why |
+|---|---|
+| **Secrets encryption at rest** | Without it, every Secret is stored in plain text in the cluster datastore, and in every backup or copy of it. |
+| **API audit log** | Records who read a Secret, changed RBAC or opened a shell in a pod. Without it these actions leave no trail. |
+| **Kubelet `seccompDefault`** | Containers that don't set a seccomp profile get the container runtime's default profile (`RuntimeDefault`) instead of none at all. |
+| **Kubelet `protectKernelDefaults`** | The kubelet refuses to start if the node's kernel settings differ from the values it needs, instead of changing them. |
+
+### k3s
+
+1. Make the kernel settings the kubelet expects persistent. With `protect-kernel-defaults`, the
+   kubelet doesn't set them itself, and after a reboot it fails to start if they are missing:
+
+   ```bash
+   sudo tee /etc/sysctl.d/90-kubelet.conf <<'EOF'
+   vm.panic_on_oom=0
+   vm.overcommit_memory=1
+   kernel.panic=10
+   kernel.panic_on_oops=1
+   kernel.keys.root_maxkeys=1000000
+   kernel.keys.root_maxbytes=25000000
+   EOF
+   sudo sysctl -p /etc/sysctl.d/90-kubelet.conf
+   ```
+
+2. Save the audit policy as `/etc/rancher/k3s/audit-policy.yaml`. It records every request at
+   `Metadata` level (who, what, when, result), keeps the request body only for RBAC changes, and
+   never logs the contents of Secrets, ConfigMaps or tokens:
+
+   ```yaml
+   apiVersion: audit.k8s.io/v1
+   kind: Policy
+   # Log each request once, when it completes.
+   omitStages:
+     - RequestReceived
+   rules:
+     # High-volume, low-value requests from system components.
+     - level: None
+       users: ["system:kube-proxy"]
+       verbs: ["watch"]
+       resources:
+         - group: ""
+           resources: ["endpoints", "services", "services/status"]
+     - level: None
+       userGroups: ["system:nodes"]
+       verbs: ["get"]
+       resources:
+         - group: ""
+           resources: ["nodes", "nodes/status"]
+     - level: None
+       users: ["system:apiserver"]
+       verbs: ["get"]
+       resources:
+         - group: ""
+           resources: ["namespaces", "namespaces/status", "namespaces/finalize"]
+     - level: None
+       resources:
+         - group: "coordination.k8s.io"
+           resources: ["leases"]
+         - group: ""
+           resources: ["events"]
+         - group: "events.k8s.io"
+           resources: ["events"]
+     - level: None
+       nonResourceURLs: ["/healthz*", "/livez*", "/readyz*", "/version", "/metrics"]
+     # Secrets, ConfigMaps and tokens: who and when, never the body.
+     - level: Metadata
+       resources:
+         - group: ""
+           resources: ["secrets", "configmaps", "serviceaccounts/token"]
+         - group: "authentication.k8s.io"
+           resources: ["tokenreviews"]
+     # RBAC changes, with the request body (roles and bindings hold no secrets).
+     - level: Request
+       verbs: ["create", "update", "patch", "delete", "deletecollection"]
+       resources:
+         - group: "rbac.authorization.k8s.io"
+     # Everything else, including pods/exec and port-forward.
+     - level: Metadata
+   ```
+
+3. Add the settings to `/etc/rancher/k3s/config.yaml` (create the file if it doesn't exist, and keep
+   any settings it already has):
+
+   ```yaml
+   secrets-encryption: true
+   protect-kernel-defaults: true
+   kube-apiserver-arg:
+     - "audit-policy-file=/etc/rancher/k3s/audit-policy.yaml"
+     - "audit-log-path=/var/lib/rancher/k3s/server/logs/audit.log"
+     - "audit-log-maxage=30"
+     - "audit-log-maxbackup=10"
+     - "audit-log-maxsize=100"
+   kubelet-arg:
+     - "seccomp-default=true"
+   ```
+
+   The audit log is rotated at 100 MB and keeps 10 old files for up to 30 days, so it uses at most
+   about 1.1 GB. Create its folder first: `sudo mkdir -p -m 700 /var/lib/rancher/k3s/server/logs`.
+   On a new cluster, install k3s after writing these files. On every agent node, step 1 and the
+   `protect-kernel-defaults` and `kubelet-arg` lines are enough.
+
+4. Check the result:
+
+   ```bash
+   sudo k3s secrets-encrypt status         # Encryption Status: Enabled
+   sudo tail -n 1 /var/lib/rancher/k3s/server/logs/audit.log
+   kubectl run seccomp-check --image=busybox --restart=Never -- grep Seccomp: /proc/1/status
+   kubectl logs seccomp-check              # Seccomp: 2
+   kubectl delete pod seccomp-check
+   ```
+
+DKubeX's own workloads run under `seccompDefault`. A workload that needs system calls the default
+profile blocks can opt out with `securityContext.seccompProfile.type: Unconfined`; DKubeX workspaces
+already do. Privileged containers are never filtered.
+
+#### Enabling the settings on a running k3s cluster
+
+`sudo systemctl restart k3s` after editing the files above, on each server node in turn. The API
+server is unavailable for a minute or two while k3s restarts. Running pods keep running.
+
+- **Encryption** applies only to Secrets written after the restart. Encrypt the existing ones with
+  `sudo k3s secrets-encrypt reencrypt`, then check that `k3s secrets-encrypt status` reports
+  `All hashes match`. The datastore keeps each Secret's earlier, plain-text revision until it is
+  compacted, and backups or copies taken before this point stay readable, so delete old copies and
+  consider rotating the most sensitive credentials.
+- **`seccompDefault`** applies to each container the next time it starts. Restart the platform's
+  workloads (`kubectl rollout restart deploy -n dkubex` and `-n dkubex-apps`) when convenient, and
+  check that they come back up.
+- To undo, remove the lines and restart k3s again. Turn encryption off with
+  `sudo k3s secrets-encrypt disable`, restart k3s, then run `sudo k3s secrets-encrypt reencrypt` so
+  Secrets are readable without the key.
+
+### Other distributions
+
+- **RKE2** encrypts Secrets by default. Put the audit and kubelet settings from step 3 in
+  `/etc/rancher/rke2/config.yaml`, with the same keys.
+- **EKS** encrypts Secrets at rest by default on Kubernetes 1.28 and later. Turn on the `audit`
+  control plane log type, and set `seccompDefault: true` in the node kubelet configuration (the
+  launch template's `nodeadm` `NodeConfig` on Amazon Linux 2023).
+- **AKS** encrypts the cluster datastore at rest. Send the `kube-audit-admin` (or `kube-audit`)
+  diagnostic log to a Log Analytics workspace or storage account, and set `seccompDefault` to
+  `RuntimeDefault` in the node pool's custom kubelet configuration.
+
 ## Install DKubeX
 
 Run these commands in order.

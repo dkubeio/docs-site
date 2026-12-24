@@ -65,6 +65,8 @@ SSH accepts only the keys that the user has added to their workspace.
 - If you don't want SSH access, keep these ports closed. Users can still use the workspace
   **Terminal** in the browser.
 - Expose port 443 only to the networks that need it, and use a certificate issued for your DNS name.
+- Turn on Secrets encryption at rest, the API audit log and the kubelet's `seccompDefault` on the
+  cluster. See [Cluster hardening](../install/installation.md#cluster-hardening).
 
 :::{tip}
 **Can't connect?** If `ssh` times out, the SSH port is blocked by a firewall. Ask your administrator to
