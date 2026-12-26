@@ -68,6 +68,10 @@ Click any row (when not in Removing state) to open the detail panel:
 The deployment endpoint (`*.dkubex-apps.svc.cluster.local`) is accessible from within the cluster only. For external access, contact your cluster administrator.
 :::
 
+:::{note}
+Every call to a deployment needs the deployment's API key, sent in the `x-api-key` header. The code in the **API Access** tab already includes it for the user who created the deployment and for admins; other users see a `<deployment-api-key>` placeholder. A deployment serves only its flow's run and file-upload endpoints: the rest of Langflow's API (login, flows, users, component code) is not available on it.
+:::
+
 ![Deployment detail panel — API Access tab](./media/Langflow-api-access-tab.png)
 
 ## Deployment logs
