@@ -39,6 +39,8 @@ This is the most important thing to know about your workspace.
 
 **Your home directory persists.** Everything you save there survives pod restarts, stops, and even uninstalling and reinstalling your workspace.
 
+**System packages survive restarts, but not an uninstall.** What you install with `sudo apt install` is still there after your workspace restarts or gets a newer version. This does not work if your platform stores workspaces on NFS.
+
 ## Uninstalling
 
 Uninstall from the **Workspace** page in the App Store. You will be asked to confirm.
